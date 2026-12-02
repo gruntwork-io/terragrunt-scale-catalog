@@ -218,6 +218,8 @@ unit "plan_flexible_federated_identity_credential" {
     issuer    = local.issuer
 
     claims_matching_expression_value = "claims['sub'] matches 'project_path:${local.gitlab_group_name}/${local.gitlab_project_name}:*' and claims['project_id'] eq '${local.gitlab_project_id}'"
+
+    microsoft_graph_endpoint = try(values.microsoft_graph_endpoint, null)
   }
 }
 
