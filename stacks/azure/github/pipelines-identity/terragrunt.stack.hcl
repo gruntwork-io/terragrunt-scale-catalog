@@ -26,7 +26,15 @@ locals {
   github_org_ref  = local.use_immutable_subject ? "${local.github_org_name}@${local.github_org_id}" : local.github_org_name
   github_repo_ref = local.use_immutable_subject ? "${local.github_repo_name}@${local.github_repo_id}" : local.github_repo_name
 
-  audiences     = try(values.audiences, ["api://AzureADTokenExchange"])
+  // The Azure cloud: "public" or "usgovernment". Each cloud's Entra ID has its own audience for GitHub's
+  // token, and Pipelines requests its cloud's.
+  environment = try(values.environment, "public")
+  default_audience = {
+    public       = "api://AzureADTokenExchange"
+    usgovernment = "api://AzureADTokenExchangeUSGov"
+  }[local.environment]
+
+  audiences     = try(values.audiences, [local.default_audience])
   issuer        = try(values.issuer, "https://${local.github_token_actions_domain}")
   deploy_branch = try(values.deploy_branch, "main")
 
@@ -220,6 +228,8 @@ unit "plan_flexible_federated_identity_credential" {
     issuer    = local.issuer
 
     claims_matching_expression_value = "claims['sub'] matches 'repo:${local.github_org_ref}/${local.github_repo_ref}:*'"
+
+    microsoft_graph_endpoint = try(values.microsoft_graph_endpoint, null)
   }
 }
 

@@ -22,3 +22,9 @@ variable "claims_matching_expression_value" {
   type        = string
   description = "The expression to use when comparing the claims in the token"
 }
+
+variable "microsoft_graph_endpoint" {
+  type        = string
+  description = "The Microsoft Graph endpoint, such as https://dod-graph.microsoft.us for a DoD tenant. Null means the Azure CLI's cloud's endpoint."
+  default     = null
+}

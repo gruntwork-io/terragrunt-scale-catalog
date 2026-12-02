@@ -26,4 +26,6 @@ inputs = {
   issuer    = values.issuer
 
   claims_matching_expression_value = values.claims_matching_expression_value
+
+  microsoft_graph_endpoint = try(values.microsoft_graph_endpoint, null)
 }

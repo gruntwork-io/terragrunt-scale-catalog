@@ -51,7 +51,9 @@ Read the [official Gruntwork Pipelines installation guide](https://docs.gruntwor
 | `github_token_actions_domain` | GitHub Actions token domain | `token.actions.githubusercontent.com` |
 | `github_org_id` | Numeric GitHub organization/user ID. Required for all repos created on or after 2026-07-15 (see [Immutable Subject Claims](#immutable-subject-claims) below); leave blank for existing repos that haven't opted in. Must be set together with `github_repo_id`. | `1234567` |
 | `github_repo_id` | Numeric GitHub repository ID. Must be set together with `github_org_id`. | `987654321` |
-| `audiences` | OIDC audiences | `["api://AzureADTokenExchange"]` |
+| `environment` | The Azure cloud: `public` or `usgovernment`. Picks the default `audiences` | `public` |
+| `audiences` | OIDC audiences | `["api://AzureADTokenExchange"]`, or `["api://AzureADTokenExchangeUSGov"]` in Azure Government |
+| `microsoft_graph_endpoint` | Microsoft Graph endpoint the plan identity's flexible federated identity credential is created through, such as `https://dod-graph.microsoft.us` for a DoD tenant | The Azure CLI's cloud's endpoint |
 | `issuer` | OIDC issuer URL | `https://token.actions.githubusercontent.com` |
 | `deploy_branch` | Branch allowed for applies | `main` |
 | `plan_service_principal_to_sub_role_definition_assignment` | Role for plan SP at subscription level | `Reader` |

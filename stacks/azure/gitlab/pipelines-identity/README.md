@@ -50,7 +50,8 @@ Read the [official Gruntwork Pipelines installation guide](https://docs.gruntwor
 |------|-------------|---------|
 | `oidc_resource_prefix` | Prefix for Entra ID resources | `pipelines` |
 | `gitlab_server_domain` | GitLab server domain | `gitlab.com` |
-| `audiences` | OIDC audiences | `["api://AzureADTokenExchange"]` |
+| `audiences` | OIDC audiences | `["https://<gitlab_server_domain>/<gitlab_group_name>"]` |
+| `microsoft_graph_endpoint` | Microsoft Graph endpoint the plan identity's flexible federated identity credential is created through, such as `https://dod-graph.microsoft.us` for a DoD tenant | The Azure CLI's cloud's endpoint |
 | `issuer` | OIDC issuer URL | `https://gitlab.com` |
 | `deploy_branch` | Branch allowed for applies | `main` |
 | `plan_service_principal_to_sub_role_definition_assignment` | Role for plan SP at subscription level | `Reader` |

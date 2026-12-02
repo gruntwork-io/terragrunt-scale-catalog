@@ -15,6 +15,7 @@ This OpenTofu module creates a flexible federated identity credential for an Ent
 | issuer | The URL of the external identity provider | `string` | n/a | yes |
 | audiences | The audiences that can appear in the external token | `list(string)` | n/a | yes |
 | claims_matching_expression_value | The expression to use when comparing claims in the token | `string` | n/a | yes |
+| microsoft_graph_endpoint | The Microsoft Graph endpoint, such as `https://dod-graph.microsoft.us` for a DoD tenant | `string` | The Azure CLI's cloud's endpoint (`az cloud show`) | no |
 
 ## Outputs
 
@@ -60,6 +61,8 @@ This module uses a `null_resource` with local-exec provisioners to:
 
 1. **Create**: POST to Azure Graph API Beta endpoint to create the credential
 2. **Destroy**: GET the credential ID, then DELETE it
+
+The Microsoft Graph endpoint is the Azure CLI's cloud's (`az cloud show`): `https://graph.microsoft.com` in Azure public, `https://graph.microsoft.us` after `az cloud set --name AzureUSGovernment`. A tenant on the DoD Microsoft Graph endpoint sets `microsoft_graph_endpoint = "https://dod-graph.microsoft.us"`.
 
 ## Static vs Flexible Credentials
 
