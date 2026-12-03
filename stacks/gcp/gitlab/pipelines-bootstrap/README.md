@@ -76,7 +76,7 @@ Read the [official Gruntwork Pipelines installation guide](https://docs.gruntwor
 
 ```hcl
 {
-  "google.subject"           = "assertion.sub == 'project_path:<group>/<project>:ref_type:branch:ref:<deploy_branch>' ? assertion.sub : 'project_id:' + assertion.project_id + ':job_id:' + assertion.job_id"
+  "google.subject"           = "assertion.sub == 'project_path:<group>/<project>:ref_type:branch:ref:<deploy_branch>' ? 'project_path:<group>/<project>:ref_type:branch:ref:<deploy_branch>' : 'project_id:' + assertion.project_id + ':job_id:' + assertion.job_id"
   "attribute.project_path"   = "assertion.project_path"
   "attribute.ref"            = "assertion.ref"
   "attribute.ref_type"       = "assertion.ref_type"
