@@ -76,13 +76,15 @@ Read the [official Gruntwork Pipelines installation guide](https://docs.gruntwor
 
 ```hcl
 {
-  "google.subject"           = "assertion.sub"
+  "google.subject"           = "assertion.sub == 'project_path:<group>/<project>:ref_type:branch:ref:<deploy_branch>' ? assertion.sub : 'project_id:' + assertion.project_id + ':job_id:' + assertion.job_id"
   "attribute.project_path"   = "assertion.project_path"
   "attribute.ref"            = "assertion.ref"
   "attribute.ref_type"       = "assertion.ref_type"
   "attribute.namespace_path" = "assertion.namespace_path"
 }
 ```
+
+Google rejects a `google.subject` longer than 127 bytes, and GitLab's `sub` claim contains the branch name. A pipeline on `deploy_branch` keeps `sub` as its subject, because the apply service account is bound to that subject. Every other pipeline signs in as `project_id:<project ID>:job_id:<job ID>`, so a merge request branch can have any length. `<gitlab_group_name>/<gitlab_project_name>` and `deploy_branch` must fit in 93 bytes together.
 
 ## Stack Architecture
 
