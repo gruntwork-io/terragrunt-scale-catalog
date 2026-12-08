@@ -56,6 +56,22 @@ else
   MODE="scaffold"
 fi
 
+# --- GitHub numeric IDs ------------------------------------------------------
+# GitHub's immutable OIDC subject claims name the org and repo by number. GitClone no longer
+# reports them, so read them from the GitHub API with the GitHub sign-in's token.
+if ! repo_json=$(curl -fsSL -H "Authorization: Bearer ${GITHUB_TOKEN:-}" \
+    -H "Accept: application/vnd.github+json" \
+    "https://api.github.com/repos/${RB_repo_owner}/${RB_repo_name}" 2>&1); then
+  log_error "Could not read ${RB_repo_owner}/${RB_repo_name} from the GitHub API: ${repo_json}"
+  exit 1
+fi
+GITHUB_ORG_ID=$(printf '%s' "$repo_json" | jq -r '.owner.id // empty')
+GITHUB_REPO_ID=$(printf '%s' "$repo_json" | jq -r '.id // empty')
+if [ -z "$GITHUB_ORG_ID" ] || [ -z "$GITHUB_REPO_ID" ]; then
+  log_error "The GitHub API gave no numeric IDs for ${RB_repo_owner}/${RB_repo_name}."
+  exit 1
+fi
+
 log_info "Deploy branch: ${BRANCH}  (read from the repository, not typed)"
 log_info "Repository:    ${MODE}"
 if [ "$MODE" = "account" ]; then
@@ -110,5 +126,7 @@ log_info "stops and asks you for a different OIDCResourcePrefix."
   echo "partition=${PARTITION}"
   echo "deploy_branch=${BRANCH}"
   echo "repo_mode=${MODE}"
+  echo "github_org_id=${GITHUB_ORG_ID}"
+  echo "github_repo_id=${GITHUB_REPO_ID}"
 } >> "$RUNBOOK_OUTPUT"
 exit 0

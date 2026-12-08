@@ -20,7 +20,7 @@ rb_unquote() {
   printf '%s' "$v"
 }
 
-RB_AccountName=$(rb_unquote "{{ .inputs.AccountName }}")
+RB_AccountName=$(rb_unquote "${RB_AccountName:-}")
 
 if [ -z "${REPO_FILES:-}" ]; then
   log_error "No cloned repository found. Complete the earlier steps first."

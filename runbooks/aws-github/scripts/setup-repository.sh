@@ -64,36 +64,36 @@ rb_unquote() {
   printf '%s' "$v"
 }
 
-RB_AWSRegion=$(rb_unquote "{{ .inputs.AWSRegion }}")
-RB_AccountName=$(rb_unquote "{{ .inputs.AccountName }}")
-RB_DeployBranch=$(rb_unquote "{{ .outputs.read_details.deploy_branch }}")
-RB_IaCTool=$(rb_unquote "{{ .inputs.IaCTool }}")
-RB_IncludeDriftDetection=$(rb_unquote "{{ .inputs.IncludeDriftDetection }}")
-RB_Issuer=$(rb_unquote "{{ .inputs.Issuer }}")
+RB_AWSRegion=$(rb_unquote "${RB_AWSRegion:-}")
+RB_AccountName=$(rb_unquote "${RB_AccountName:-}")
+RB_DeployBranch=$(rb_unquote "${RB_DeployBranch:-}")
+RB_IaCTool=$(rb_unquote "${RB_IaCTool:-}")
+RB_IncludeDriftDetection=$(rb_unquote "${RB_IncludeDriftDetection:-}")
+RB_Issuer=$(rb_unquote "${RB_Issuer:-}")
 if [ "$RB_Issuer" = "default" ]; then RB_Issuer=""; fi
-RB_OIDCResourcePrefix=$(rb_unquote "{{ .inputs.OIDCResourcePrefix }}")
-RB_OpenTofuVersion=$(rb_unquote "{{ .inputs.OpenTofuVersion }}")
-RB_StateBucketName=$(rb_unquote "{{ .inputs.StateBucketName }}")
-RB_TerragruntScaleCatalogRef=$(rb_unquote "{{ .inputs.TerragruntScaleCatalogRef }}")
-RB_TerragruntScaleCatalogRefOverride=$(rb_unquote "{{ .inputs.TerragruntScaleCatalogRefOverride }}")
-RB_TerraformVersion=$(rb_unquote "{{ .inputs.TerraformVersion }}")
-RB_TerragruntVersion=$(rb_unquote "{{ .inputs.TerragruntVersion }}")
-RB_out_clone_org_id=$(rb_unquote "{{ .outputs.clone.org_id }}")
-RB_out_clone_repo_id=$(rb_unquote "{{ .outputs.clone.repo_id }}")
-RB_out_clone_repo_name=$(rb_unquote "{{ .outputs.clone.repo_name }}")
-RB_out_clone_repo_owner=$(rb_unquote "{{ .outputs.clone.repo_owner }}")
-RB_out_read_details_aws_account_id=$(rb_unquote "{{ .outputs.read_details.aws_account_id }}")
-RB_out_read_details_partition=$(rb_unquote "{{ .outputs.read_details.partition }}")
-RB_out_read_details_repo_mode=$(rb_unquote "{{ .outputs.read_details.repo_mode }}")
-RB_out_plan_imports_additional_audiences=$(rb_unquote "{{ .outputs.plan_imports.additional_audiences }}")
-RB_out_plan_imports_exclude_oidc_provider=$(rb_unquote "{{ .outputs.plan_imports.exclude_oidc_provider }}")
-RB_out_plan_imports_oidc_import_existing=$(rb_unquote "{{ .outputs.plan_imports.oidc_import_existing }}")
-RB_out_plan_imports_oidc_provider_tags=$(rb_unquote "{{ .outputs.plan_imports.oidc_provider_tags }}")
-RB_out_resolve_versions_catalog_ref=$(rb_unquote "{{ .outputs.resolve_versions.catalog_ref }}")
-RB_out_resolve_versions_opentofu_version=$(rb_unquote "{{ .outputs.resolve_versions.opentofu_version }}")
-RB_out_resolve_versions_terraform_version=$(rb_unquote "{{ .outputs.resolve_versions.terraform_version }}")
-RB_out_resolve_versions_terragrunt_version=$(rb_unquote "{{ .outputs.resolve_versions.terragrunt_version }}")
-RB_OverwriteWorkflows=$(rb_unquote "{{ .inputs.OverwriteWorkflows }}")
+RB_OIDCResourcePrefix=$(rb_unquote "${RB_OIDCResourcePrefix:-}")
+RB_OpenTofuVersion=$(rb_unquote "${RB_OpenTofuVersion:-}")
+RB_StateBucketName=$(rb_unquote "${RB_StateBucketName:-}")
+RB_TerragruntScaleCatalogRef=$(rb_unquote "${RB_TerragruntScaleCatalogRef:-}")
+RB_TerragruntScaleCatalogRefOverride=$(rb_unquote "${RB_TerragruntScaleCatalogRefOverride:-}")
+RB_TerraformVersion=$(rb_unquote "${RB_TerraformVersion:-}")
+RB_TerragruntVersion=$(rb_unquote "${RB_TerragruntVersion:-}")
+RB_out_clone_org_id=$(rb_unquote "${RB_out_clone_org_id:-}")
+RB_out_clone_repo_id=$(rb_unquote "${RB_out_clone_repo_id:-}")
+RB_out_clone_repo_name=$(rb_unquote "${RB_out_clone_repo_name:-}")
+RB_out_clone_repo_owner=$(rb_unquote "${RB_out_clone_repo_owner:-}")
+RB_out_read_details_aws_account_id=$(rb_unquote "${RB_out_read_details_aws_account_id:-}")
+RB_out_read_details_partition=$(rb_unquote "${RB_out_read_details_partition:-}")
+RB_out_read_details_repo_mode=$(rb_unquote "${RB_out_read_details_repo_mode:-}")
+RB_out_plan_imports_additional_audiences=$(rb_unquote "${RB_out_plan_imports_additional_audiences:-}")
+RB_out_plan_imports_exclude_oidc_provider=$(rb_unquote "${RB_out_plan_imports_exclude_oidc_provider:-}")
+RB_out_plan_imports_oidc_import_existing=$(rb_unquote "${RB_out_plan_imports_oidc_import_existing:-}")
+RB_out_plan_imports_oidc_provider_tags=$(rb_unquote "${RB_out_plan_imports_oidc_provider_tags:-}")
+RB_out_resolve_versions_catalog_ref=$(rb_unquote "${RB_out_resolve_versions_catalog_ref:-}")
+RB_out_resolve_versions_opentofu_version=$(rb_unquote "${RB_out_resolve_versions_opentofu_version:-}")
+RB_out_resolve_versions_terraform_version=$(rb_unquote "${RB_out_resolve_versions_terraform_version:-}")
+RB_out_resolve_versions_terragrunt_version=$(rb_unquote "${RB_out_resolve_versions_terragrunt_version:-}")
+RB_OverwriteWorkflows=$(rb_unquote "${RB_OverwriteWorkflows:-}")
 RB_repo_mode="${RB_out_read_details_repo_mode}"
 
 MODE="${RB_out_read_details_repo_mode}"
@@ -252,7 +252,16 @@ EOF
 fi
 
 log_info "Rendering aws/github/${TEMPLATE} template (ref ${CATALOG_REF})..."
-"${BOILERPLATE_BIN:-boilerplate}" \
+# Runbooks v0.35 and earlier hand scripts their bundled boilerplate in BOILERPLATE_BIN; the rebuilt
+# app doesn't. Then use one on PATH, or else run it with mise, which the pre-flight check requires.
+if [ -n "${BOILERPLATE_BIN:-}" ]; then
+  BOILERPLATE=("$BOILERPLATE_BIN")
+elif command -v boilerplate >/dev/null 2>&1; then
+  BOILERPLATE=(boilerplate)
+else
+  BOILERPLATE=(mise x boilerplate@0.17.1 -- boilerplate)
+fi
+"${BOILERPLATE[@]}" \
   --template-url "github.com/gruntwork-io/terragrunt-scale-catalog//templates/boilerplate/aws/github/${TEMPLATE}?ref=${CATALOG_REF}" \
   --output-folder . \
   --var-file "$VARS_FILE" \
@@ -604,6 +613,13 @@ mkdir -p "$WF_DIR"
 
 # Returns 0 (write) when the file is absent, or when OverwriteWorkflows is true; returns 1 (skip) when the
 # file already exists and overwrite was not requested.
+# The workflows below spell a GitHub Actions expression $[[ ... ]], and gha_expressions turns it into
+# the real thing once the file is written. This script must hold no double brace: Runbooks v0.35 and
+# earlier render a script as a Go template, and the rebuilt Runbooks runs it as written.
+gha_expressions() {
+  sed -i.bak -e 's/\$\[\[/${''{/g' -e 's/\]\]/}''}/g' "$1" && rm -f "$1.bak"
+}
+
 should_write() {
   local dest="$WF_DIR/$1"
   if [ -f "$dest" ] && [ "$OVERWRITE" != "true" ]; then
@@ -616,7 +632,7 @@ should_write() {
 if should_write pipelines.yml; then
   cat > "$WF_DIR/pipelines.yml" <<'WORKFLOWEOF'
 name: Pipelines
-run-name: "[GWP]: ${{ "{{" }} github.event.commits[0].message || github.event.pull_request.title || 'No commit message' {{ "}}" }}"
+run-name: "[GWP]: $[[ github.event.commits[0].message || github.event.pull_request.title || 'No commit message' ]]"
 on:
   push:
     branches:
@@ -642,6 +658,7 @@ jobs:
 WORKFLOWEOF
   sed -i.bak "s|__RB_DeployBranch__|${RB_DeployBranch}|g" "$WF_DIR/pipelines.yml"
   rm -f "$WF_DIR/pipelines.yml.bak"
+  gha_expressions "$WF_DIR/pipelines.yml"
   log_info "Wrote .github/workflows/pipelines.yml"
 fi
 
@@ -680,11 +697,12 @@ jobs:
   GruntworkPipelines:
     uses: gruntwork-io/pipelines-workflows/.github/workflows/pipelines-unlock.yml@v4
     with:
-      lock_id: ${{ "{{" }} inputs.lock_id {{ "}}" }}
-      unit_path: ${{ "{{" }} inputs.unit_path {{ "}}" }}
-      unlock_all: ${{ "{{" }} inputs.unlock_all {{ "}}" }}
-      stack_path: ${{ "{{" }} inputs.stack_path {{ "}}" }}
+      lock_id: $[[ inputs.lock_id ]]
+      unit_path: $[[ inputs.unit_path ]]
+      unlock_all: $[[ inputs.unlock_all ]]
+      stack_path: $[[ inputs.stack_path ]]
 WORKFLOWEOF
+  gha_expressions "$WF_DIR/pipelines-unlock.yml"
   log_info "Wrote .github/workflows/pipelines-unlock.yml"
 fi
 
@@ -717,9 +735,10 @@ jobs:
   GruntworkPipelines:
     uses: gruntwork-io/pipelines-workflows/.github/workflows/pipelines-drift-detection.yml@v4
     with:
-      pipelines_drift_detection_filter: ${{ "{{" }} inputs.pipelines_drift_detection_filter {{ "}}" }}
-      pipelines_drift_detection_branch: ${{ "{{" }} inputs.pipelines_drift_detection_branch {{ "}}" }}
+      pipelines_drift_detection_filter: $[[ inputs.pipelines_drift_detection_filter ]]
+      pipelines_drift_detection_branch: $[[ inputs.pipelines_drift_detection_branch ]]
 WORKFLOWEOF
+  gha_expressions "$WF_DIR/pipelines-drift-detection.yml"
   log_info "Wrote .github/workflows/pipelines-drift-detection.yml"
 fi
 

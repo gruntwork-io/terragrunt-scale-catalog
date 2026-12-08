@@ -12,17 +12,18 @@ for tool in git mise aws jq; do
   fi
 done
 
-# boilerplate normally comes from the Runbooks app, which points scripts at its
-# bundled copy via BOILERPLATE_BIN. Older app builds do not, so fall back to
-# requiring it on PATH — the generate step uses "${BOILERPLATE_BIN:-boilerplate}".
+# Runbooks v0.35 and earlier point scripts at their bundled boilerplate with
+# BOILERPLATE_BIN; the rebuilt app doesn't. The setup step then uses boilerplate
+# from PATH, or runs it with mise.
 bp="${BOILERPLATE_BIN:-}"
 if [ -n "$bp" ] && { [ -x "$bp" ] || command -v "$bp" >/dev/null 2>&1; }; then
   log_info "boilerplate found: $bp (provided by the Runbooks app)"
 elif command -v boilerplate >/dev/null 2>&1; then
   log_info "boilerplate found: $(command -v boilerplate)"
+elif command -v mise >/dev/null 2>&1; then
+  log_info "boilerplate is not on your PATH: the setup step runs it with mise (boilerplate@0.17.1)"
 else
-  log_error "boilerplate is not available: BOILERPLATE_BIN is unset and boilerplate is not on your PATH"
-  log_error "Update the Runbooks app, which bundles boilerplate, or install it: https://github.com/gruntwork-io/boilerplate/releases"
+  log_error "boilerplate is not available, and there is no mise to run it with"
   missing=1
 fi
 

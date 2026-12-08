@@ -21,14 +21,14 @@ rb_unquote() {
   printf '%s' "$v"
 }
 
-RB_AccountName=$(rb_unquote "{{ .inputs.AccountName }}")
-RB_out_read_details_aws_account_id=$(rb_unquote "{{ .outputs.read_details.aws_account_id }}")
-RB_OIDCResourcePrefix=$(rb_unquote "{{ .inputs.OIDCResourcePrefix }}")
-RB_StateBucketName=$(rb_unquote "{{ .inputs.StateBucketName }}")
-RB_out_read_details_partition=$(rb_unquote "{{ .outputs.read_details.partition }}")
-RB_out_read_details_deploy_branch=$(rb_unquote "{{ .outputs.read_details.deploy_branch }}")
-RB_out_clone_repo_name=$(rb_unquote "{{ .outputs.clone.repo_name }}")
-RB_out_clone_repo_owner=$(rb_unquote "{{ .outputs.clone.repo_owner }}")
+RB_AccountName=$(rb_unquote "${RB_AccountName:-}")
+RB_out_read_details_aws_account_id=$(rb_unquote "${RB_out_read_details_aws_account_id:-}")
+RB_OIDCResourcePrefix=$(rb_unquote "${RB_OIDCResourcePrefix:-}")
+RB_StateBucketName=$(rb_unquote "${RB_StateBucketName:-}")
+RB_out_read_details_partition=$(rb_unquote "${RB_out_read_details_partition:-}")
+RB_out_read_details_deploy_branch=$(rb_unquote "${RB_out_read_details_deploy_branch:-}")
+RB_out_clone_repo_name=$(rb_unquote "${RB_out_clone_repo_name:-}")
+RB_out_clone_repo_owner=$(rb_unquote "${RB_out_clone_repo_owner:-}")
 
 if [ -z "${REPO_FILES:-}" ]; then
   log_error "No cloned repository found. Complete the earlier steps first."

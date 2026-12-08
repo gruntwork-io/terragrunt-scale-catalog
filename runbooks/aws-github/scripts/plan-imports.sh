@@ -23,16 +23,16 @@ rb_unquote() {
   printf '%s' "$v"
 }
 
-RB_AddStsAudienceIfMissing=$(rb_unquote "{{ .inputs.AddStsAudienceIfMissing }}")
-RB_ExistingOIDCProvider=$(rb_unquote "{{ .inputs.ExistingOIDCProvider }}")
-RB_Issuer=$(rb_unquote "{{ .inputs.Issuer }}")
-RB_OIDCResourcePrefix=$(rb_unquote "{{ .inputs.OIDCResourcePrefix }}")
-RB_out_clone_org_id=$(rb_unquote "{{ .outputs.clone.org_id }}")
-RB_out_clone_repo_id=$(rb_unquote "{{ .outputs.clone.repo_id }}")
-RB_out_clone_repo_name=$(rb_unquote "{{ .outputs.clone.repo_name }}")
-RB_out_clone_repo_owner=$(rb_unquote "{{ .outputs.clone.repo_owner }}")
-RB_out_read_details_aws_account_id=$(rb_unquote "{{ .outputs.read_details.aws_account_id }}")
-RB_out_read_details_partition=$(rb_unquote "{{ .outputs.read_details.partition }}")
+RB_AddStsAudienceIfMissing=$(rb_unquote "${RB_AddStsAudienceIfMissing:-}")
+RB_ExistingOIDCProvider=$(rb_unquote "${RB_ExistingOIDCProvider:-}")
+RB_Issuer=$(rb_unquote "${RB_Issuer:-}")
+RB_OIDCResourcePrefix=$(rb_unquote "${RB_OIDCResourcePrefix:-}")
+RB_out_clone_org_id=$(rb_unquote "${RB_out_clone_org_id:-}")
+RB_out_clone_repo_id=$(rb_unquote "${RB_out_clone_repo_id:-}")
+RB_out_clone_repo_name=$(rb_unquote "${RB_out_clone_repo_name:-}")
+RB_out_clone_repo_owner=$(rb_unquote "${RB_out_clone_repo_owner:-}")
+RB_out_read_details_aws_account_id=$(rb_unquote "${RB_out_read_details_aws_account_id:-}")
+RB_out_read_details_partition=$(rb_unquote "${RB_out_read_details_partition:-}")
 
 ACCOUNT="$RB_out_read_details_aws_account_id"
 PARTITION="$RB_out_read_details_partition"
