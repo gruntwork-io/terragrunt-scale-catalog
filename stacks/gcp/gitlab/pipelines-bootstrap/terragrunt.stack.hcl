@@ -19,9 +19,14 @@ locals {
   workload_identity_pool_id          = try(values.workload_identity_pool_id, "${local.oidc_resource_prefix}-pool")
   workload_identity_pool_provider_id = try(values.workload_identity_pool_provider_id, "${local.oidc_resource_prefix}-provider")
 
+  apply_subject_raw = "project_path:${local.gitlab_group_name}/${local.gitlab_project_name}:ref_type:branch:ref:${local.deploy_branch}"
+  apply_subject     = format("'%s'", replace(local.apply_subject_raw, "'", "\\'")) // escaped for use as a string in the mapping expression
+  plan_subject      = "'project_id:' + assertion.project_id + ':job_id:' + assertion.job_id"
+
   // Attribute mapping for GitLab CI OIDC tokens
+  // Google rejects a google.subject over 127 bytes, and the sub claim contains the branch name.
   default_attribute_mapping = {
-    "google.subject"           = "assertion.sub"
+    "google.subject"           = "assertion.sub == ${local.apply_subject} ? ${local.apply_subject} : ${local.plan_subject}"
     "attribute.project_path"   = "assertion.project_path"
     "attribute.ref"            = "assertion.ref"
     "attribute.ref_type"       = "assertion.ref_type"
@@ -88,7 +93,7 @@ locals {
   plan_member = "principalSet://iam.googleapis.com/projects/${local.project_number}/locations/global/workloadIdentityPools/${local.workload_identity_pool_id}/attribute.project_path/${local.gitlab_group_name}/${local.gitlab_project_name}"
 
   // For apply: restrict to specific branch (principal with subject)
-  apply_member = "principal://iam.googleapis.com/projects/${local.project_number}/locations/global/workloadIdentityPools/${local.workload_identity_pool_id}/subject/project_path:${local.gitlab_group_name}/${local.gitlab_project_name}:ref_type:branch:ref:${local.deploy_branch}"
+  apply_member = "principal://iam.googleapis.com/projects/${local.project_number}/locations/global/workloadIdentityPools/${local.workload_identity_pool_id}/subject/${local.apply_subject_raw}"
 }
 
 // Workload Identity Pool (shared by plan and apply)
