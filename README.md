@@ -17,8 +17,9 @@ Reusable OpenTofu modules that define cloud resources. These are the building bl
 - **`modules/aws/`** - AWS-specific OpenTofu modules
   - `iam-oidc-role` - IAM role with OIDC trust policy
   - `iam-openid-connect-provider` - IAM OIDC provider
-  - `iam-policy` - IAM policy documents
+  - `iam-policy` - IAM policy documents, optionally attached to a role
   - `iam-role-policy-attachment` - Attach policies to IAM roles
+  - `iam-role-policy-attachment-handoff` - Hand an attachment from `iam-role-policy-attachment` over to `iam-policy` without detaching it
   - `s3-bucket` - S3 bucket for testing Terragrunt Scale workflows
 
 - **`modules/azure/`** - Azure-specific OpenTofu modules
@@ -50,8 +51,9 @@ Terragrunt unit configurations that wrap modules with specific configurations an
 - **`units/aws/oidc/`** - AWS OIDC configuration units
   - `iam-oidc-role` - Configured IAM OIDC role
   - `iam-openid-connect-provider` - Configured OIDC provider
-  - `iam-policy` - Configured IAM policy
+  - `iam-policy` - Configured IAM policy, optionally attached to a role
   - `iam-role-policy-attachment` - Configured policy attachment
+  - `iam-role-policy-attachment-handoff` - Hands an `iam-role-policy-attachment` unit's attachment over to `iam-policy`
 
 - **`units/azure/state/`** - Azure state management units
   - `resource-group` - Resource group for state storage
