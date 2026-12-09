@@ -54,7 +54,7 @@ These runbooks derive everything that can be derived, so you don't type (or mist
 | Value | How it's obtained |
 |---|---|
 | AWS account ID & partition | `aws sts get-caller-identity` (partition inferred from the ARN) |
-| GitHub numeric org & repo IDs | the GitHub API, with your GitHub sign-in, in the **Read the account and repository details** step — used for GitHub's [immutable OIDC subject claims](https://github.blog/changelog/2026-04-23-immutable-subject-claims-for-github-actions-oidc-tokens/) |
+| GitHub numeric org & repo IDs | the GitHub API, with your GitHub sign-in, in the **Read the account and repository details** step — used for GitHub's [immutable OIDC subject claims](https://github.blog/changelog/2026-04-23-immutable-subject-claims-for-github-actions-oidc-tokens/) only when the repository's tokens carry them (`use_immutable_subject` from `GET /repos/{owner}/{repo}/actions/oidc/customization/sub`); otherwise left empty, so the trust policy names the repository by owner and name |
 | Deploy branch | `git rev-parse --abbrev-ref HEAD` on the clone — the branch you picked when selecting the repository |
 | Scaffold vs. add-an-account | presence of a root `root.hcl` in the clone |
 | Catalog, Terragrunt, OpenTofu & Terraform versions | the **Resolve the latest versions** step — `git ls-remote` for the catalog, `mise latest` for the tools |

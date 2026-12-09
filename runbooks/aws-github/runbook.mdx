@@ -21,8 +21,8 @@ to AWS with no long-lived credentials:
 
 Wherever a value can be discovered automatically, this runbook does it for you — your AWS account ID and
 partition come from your authenticated identity, and the numeric GitHub org/repo IDs (used for GitHub's
-immutable OIDC subject claims) come from the GitHub API. You only fill in what genuinely cannot be
-derived.
+immutable OIDC subject claims) come from the GitHub API, which also says whether your repository uses
+them. You only fill in what genuinely cannot be derived.
 
 <Admonition
   type="warning"
@@ -101,12 +101,15 @@ intend to manage — the bootstrap step will create resources there.
 
 Six values are read for you here, so you type none of them: the **AWS account** and **partition**
 from the credentials you just confirmed, the **deploy branch** and **layout** of the repository you
-selected, and its numeric GitHub **org and repo IDs** from the GitHub API.
+selected, and its numeric GitHub **org and repo IDs** from the GitHub API. The IDs are used only when
+the repository's OIDC tokens carry them: every repository created after 2026-07-15, and older ones that
+opted in to GitHub's immutable subject claims. For any other repository they are left empty, and the
+trust policy names it by owner and name.
 
 <Check
   id="read-details"
   title="Read the account and repository details"
-  description="One pass, six values: the AWS account and partition from your confirmed credentials, the deploy branch and layout of the repository you selected, and its numeric GitHub org and repo IDs. Nothing is changed — click **Check** and the values appear under *View Outputs*."
+  description="One pass, six values: the AWS account and partition from your confirmed credentials, the deploy branch and layout of the repository you selected, and its numeric GitHub org and repo IDs — empty when the repository's OIDC tokens name it by owner and name. Nothing is changed — click **Check** and the values appear under *View Outputs*."
   awsAuthId="aws-auth"
   gitAuthId="github-auth"
   repository="clone"

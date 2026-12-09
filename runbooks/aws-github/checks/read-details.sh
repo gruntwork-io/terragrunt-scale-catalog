@@ -8,9 +8,11 @@
 #   repo_mode      - "account" when a root `root.hcl` is present (an existing Terragrunt Scale
 #                    repository: only the new account is added), "scaffold" when it is absent (the
 #                    full repository layout is rendered into it).
+#   github_org_id, - the repository's numeric GitHub owner and repository IDs, when its OIDC tokens
+#   github_repo_id   use GitHub's immutable subject claims; empty when they name it by owner/repo.
 #
-# Nothing is changed here — this only looks. Everything below depends on all four, so the runbook
-# cannot continue until this passes.
+# Nothing is changed here — this only looks. Everything below depends on these values, so the
+# runbook cannot continue until this passes.
 set -uo pipefail
 
 if [ -z "${REPO_FILES:-}" ]; then
@@ -58,19 +60,42 @@ else
 fi
 
 # --- GitHub numeric IDs ------------------------------------------------------
-# GitHub's immutable OIDC subject claims name the org and repo by number. GitClone no longer
-# reports them, so read them from the GitHub API with the GitHub sign-in's token.
-if ! repo_json=$(curl -fsSL -H "Authorization: Bearer ${GITHUB_TOKEN:-}" \
-    -H "Accept: application/vnd.github+json" \
-    "https://api.github.com/repos/${RB_repo_owner}/${RB_repo_name}" 2>&1); then
-  log_error "Could not read ${RB_repo_owner}/${RB_repo_name} from the GitHub API: ${repo_json}"
+# The trust policy's `sub` condition must match the form this repository's OIDC tokens carry:
+# "owner@org_id/repo@repo_id" when it uses GitHub's immutable subject claims (every repository
+# created after 2026-07-15, and older ones that opted in), "owner/repo" when it doesn't. Every
+# repository has numeric IDs, and the catalog switches to the ID form whenever both are set, so
+# they are published only when GitHub says the repository uses that form, and empty otherwise.
+# GitClone no longer reports the IDs, so both lookups use the GitHub sign-in's token.
+gh_repo_api() {
+  curl -fsSL -H "Authorization: Bearer ${GITHUB_TOKEN:-}" -H "Accept: application/vnd.github+json" \
+    "https://api.github.com/repos/${RB_repo_owner}/${RB_repo_name}$1" 2>&1
+}
+
+# Guessing wrong either way leaves Pipelines unable to assume its roles once the setup is merged,
+# so a failed read stops here. A response without the field (GitHub Enterprise Server, where the
+# change doesn't apply) means the name form.
+if ! oidc_json=$(gh_repo_api "/actions/oidc/customization/sub"); then
+  log_error "Could not read the OIDC subject claim settings of ${RB_repo_owner}/${RB_repo_name}: ${oidc_json}"
+  log_error "They decide whether the IAM trust policy names the repository by ID or by name, so this"
+  log_error "stops rather than guess. Check the GitHub sign-in can read the repository, then run it again."
   exit 1
 fi
-GITHUB_ORG_ID=$(printf '%s' "$repo_json" | jq -r '.owner.id // empty')
-GITHUB_REPO_ID=$(printf '%s' "$repo_json" | jq -r '.id // empty')
-if [ -z "$GITHUB_ORG_ID" ] || [ -z "$GITHUB_REPO_ID" ]; then
-  log_error "The GitHub API gave no numeric IDs for ${RB_repo_owner}/${RB_repo_name}."
-  exit 1
+IMMUTABLE_SUBJECT=$(printf '%s' "$oidc_json" | jq -r '.use_immutable_subject // false')
+SUB_PREFIX=$(printf '%s' "$oidc_json" | jq -r '.sub_claim_prefix // empty')
+
+GITHUB_ORG_ID=""
+GITHUB_REPO_ID=""
+if [ "$IMMUTABLE_SUBJECT" = "true" ]; then
+  if ! repo_json=$(gh_repo_api ""); then
+    log_error "Could not read ${RB_repo_owner}/${RB_repo_name} from the GitHub API: ${repo_json}"
+    exit 1
+  fi
+  GITHUB_ORG_ID=$(printf '%s' "$repo_json" | jq -r '.owner.id // empty')
+  GITHUB_REPO_ID=$(printf '%s' "$repo_json" | jq -r '.id // empty')
+  if [ -z "$GITHUB_ORG_ID" ] || [ -z "$GITHUB_REPO_ID" ]; then
+    log_error "The GitHub API gave no numeric IDs for ${RB_repo_owner}/${RB_repo_name}."
+    exit 1
+  fi
 fi
 
 log_info "Deploy branch: ${BRANCH}  (read from the repository, not typed)"
@@ -81,6 +106,15 @@ if [ "$MODE" = "account" ]; then
 else
   log_info "  No root.hcl — not set up for Terragrunt Scale yet. This run renders the full"
   log_info "  repository layout (root.hcl, .mise.toml, CI workflows) into it."
+fi
+if [ "$IMMUTABLE_SUBJECT" = "true" ]; then
+  log_info "OIDC subject:  ${SUB_PREFIX:-immutable}  (GitHub's immutable subject claims)"
+  log_info "  The IAM trust policy names the repository by its IDs: org ${GITHUB_ORG_ID}, repo ${GITHUB_REPO_ID}."
+else
+  log_info "OIDC subject:  ${SUB_PREFIX:-repo:${RB_repo_owner}/${RB_repo_name}}  (by name)"
+  log_info "  The IAM trust policy names the repository by owner/name. If it opts in to GitHub's immutable"
+  log_info "  subject claims later, set github_org_id and github_repo_id in this account's"
+  log_info "  pipelines-identity stack and apply it, so the trust policy matches the new tokens."
 fi
 
 # The clone block records the branch when you select or clone, and the pull request targets THAT
