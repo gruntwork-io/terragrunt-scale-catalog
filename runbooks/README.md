@@ -93,10 +93,12 @@ cuts a release, and an offline run still works off the built-in pins.
 
 ### Refreshing the catalog version dropdown
 
-The one thing that *is* baked in is the list of selectable catalog releases. `TerragruntScaleCatalogRef`
+What *is* baked in is the list of selectable catalog releases, and the built-in catalog pin the setup step
+falls back to when it can't resolve the newest release. `TerragruntScaleCatalogRef`
 is an `enum`, and the Runbooks app reads each `<Inputs>` block's YAML when the runbook is *opened* —
 before any step has run — so a script running mid-runbook cannot add to it. After cutting a
-`terragrunt-scale-catalog` release, regenerate the list and commit it:
+`terragrunt-scale-catalog` release, regenerate the list, which also moves the built-in pin and the test
+file to the newest release, and commit it:
 
 ```bash
 ./runbooks/scripts/update-catalog-refs.sh      # defaults to the 10 newest releases

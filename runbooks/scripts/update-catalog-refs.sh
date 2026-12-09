@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 #
-# Regenerates the TerragruntScaleCatalogRef dropdown in each runbook that is present.
+# Regenerates the TerragruntScaleCatalogRef dropdown in each runbook that is present,
+# and moves each runbook's built-in catalog pin and its test's catalog version to
+# the newest release.
 #
 # The Runbooks app reads each <Inputs> block's YAML when the runbook is opened,
 # before any step has run, so the list of selectable catalog versions has to be
@@ -9,16 +11,17 @@
 # commit the result.
 #
 # The "latest" option is always first and stays the default: it is resolved at
-# run time by each runbook's resolve-catalog-ref.sh, so a stale list never stops
-# anyone from getting the newest release.
+# run time by each runbook's scripts/resolve-versions.sh, so a stale list never
+# stops anyone from getting the newest release. The built-in pin is what the
+# setup step uses when that lookup fails, so it has to keep up too.
 #
 # Usage: scripts/update-catalog-refs.sh [number-of-releases]   (default: 10)
 
 set -euo pipefail
 
 readonly CATALOG_URL="https://github.com/gruntwork-io/terragrunt-scale-catalog.git"
-# Older releases generate _global/bootstrap, a folder the runbook scripts no longer use.
-readonly OLDEST_RELEASE="v1.15.0"
+# Older releases generate _global/bootstrap; the runbook scripts expect _global/pipelines-identity, which v1.16.0 introduced.
+readonly OLDEST_RELEASE="v1.16.0"
 readonly MARKER="  - name: TerragruntScaleCatalogRef"
 readonly END_MARKER="    x-section: Advanced"
 
@@ -107,4 +110,41 @@ for mdx in */runbook.mdx; do
   fi
 done
 
-echo "Done: ${changed} runbook(s) updated."
+# bump FILE PATTERN REPLACEMENT: rewrite the line of FILE that matches the extended regex PATTERN.
+# Writes through the file, not over it, so its mode is kept.
+bump() {
+  local file=$1 pattern=$2 replacement=$3 tmp
+  if ! grep -qE "$pattern" "$file"; then
+    echo "ERROR: ${file} has no line matching ${pattern} -- fix the pattern or the file" >&2
+    exit 1
+  fi
+  tmp="${file}.tmp.$$"
+  sed -E "s#${pattern}#${replacement}#" "$file" > "$tmp"
+  if cmp -s "$file" "$tmp"; then
+    rm -f "$tmp"
+  else
+    cat "$tmp" > "$file"
+    rm -f "$tmp"
+    echo "updated ${file}"
+    changed=$((changed + 1))
+  fi
+}
+
+newest=$(printf '%s\n' "$tags" | head -n 1)
+if [ -n "$newest" ]; then
+  for runbook in */runbook.mdx; do
+    dir=$(dirname "$runbook")
+    # The setup step's last resort when the newest release can't be resolved.
+    if [ -f "${dir}/scripts/setup-repository.sh" ]; then
+      bump "${dir}/scripts/setup-repository.sh" \
+        '("\$RB_out_resolve_versions_catalog_ref" )"v[0-9][0-9.]*"' '\1"'"$newest"'"'
+    fi
+    # The test sets the dropdown, so it has to name a release the dropdown offers.
+    if [ -f "${dir}/runbook_test.yml" ] && grep -q 'config\.TerragruntScaleCatalogRef:' "${dir}/runbook_test.yml"; then
+      bump "${dir}/runbook_test.yml" \
+        '^( *config\.TerragruntScaleCatalogRef: )"v[0-9][0-9.]*"' '\1"'"$newest"'"'
+    fi
+  done
+fi
+
+echo "Done: ${changed} file(s) updated."
