@@ -15,8 +15,9 @@ set -uo pipefail
 
 if [ -z "${REPO_FILES:-}" ]; then
   log_error "No repository worktree found. Complete the clone step first."
-  log_error "If the repository has no commits yet, use the clone block's **Create default branch**"
-  log_error "button — the clone holds back its outputs until the branch exists."
+  log_error "A repository with no commits can't be used: give it a first commit on its default branch,"
+  log_error "such as a README, then select it again. Runbooks v0.35 and earlier offer a **Create default"
+  log_error "branch** button in the clone block for this."
   exit 1
 fi
 

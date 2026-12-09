@@ -78,8 +78,8 @@ RB_TerragruntScaleCatalogRef=$(rb_unquote "${RB_TerragruntScaleCatalogRef:-}")
 RB_TerragruntScaleCatalogRefOverride=$(rb_unquote "${RB_TerragruntScaleCatalogRefOverride:-}")
 RB_TerraformVersion=$(rb_unquote "${RB_TerraformVersion:-}")
 RB_TerragruntVersion=$(rb_unquote "${RB_TerragruntVersion:-}")
-RB_out_clone_org_id=$(rb_unquote "${RB_out_clone_org_id:-}")
-RB_out_clone_repo_id=$(rb_unquote "${RB_out_clone_repo_id:-}")
+RB_out_read_details_github_org_id=$(rb_unquote "${RB_out_read_details_github_org_id:-}")
+RB_out_read_details_github_repo_id=$(rb_unquote "${RB_out_read_details_github_repo_id:-}")
 RB_out_clone_repo_name=$(rb_unquote "${RB_out_clone_repo_name:-}")
 RB_out_clone_repo_owner=$(rb_unquote "${RB_out_clone_repo_owner:-}")
 RB_out_read_details_aws_account_id=$(rb_unquote "${RB_out_read_details_aws_account_id:-}")
@@ -220,8 +220,8 @@ Partition: "${RB_out_read_details_partition}"
 OIDCResourcePrefix: "${RB_OIDCResourcePrefix}"
 GitHubOrgName: "${RB_out_clone_repo_owner}"
 GitHubRepoName: "${RB_out_clone_repo_name}"
-GitHubOrgID: "${RB_out_clone_org_id}"
-GitHubRepoID: "${RB_out_clone_repo_id}"
+GitHubOrgID: "${RB_out_read_details_github_org_id}"
+GitHubRepoID: "${RB_out_read_details_github_repo_id}"
 DeployBranch: "${RB_DeployBranch}"
 TerragruntScaleCatalogRef: "${CATALOG_REF}"
 OIDCProviderImportExisting: ${RB_out_plan_imports_oidc_import_existing:-false}

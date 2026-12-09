@@ -21,7 +21,7 @@ to AWS with no long-lived credentials:
 
 Wherever a value can be discovered automatically, this runbook does it for you — your AWS account ID and
 partition come from your authenticated identity, and the numeric GitHub org/repo IDs (used for GitHub's
-immutable OIDC subject claims) come from the clone step. You only fill in what genuinely cannot be
+immutable OIDC subject claims) come from the GitHub API. You only fill in what genuinely cannot be
 derived.
 
 <Admonition
@@ -99,14 +99,14 @@ intend to manage — the bootstrap step will create resources there.
 
 ## 5. Read the account and repository details
 
-Four values are read for you here, so you type none of them: the **AWS account** and **partition**
-from the credentials you just confirmed, and the **deploy branch** and **layout** of the repository
-you selected. The GitHub org and repo IDs came from the clone step.
+Six values are read for you here, so you type none of them: the **AWS account** and **partition**
+from the credentials you just confirmed, the **deploy branch** and **layout** of the repository you
+selected, and its numeric GitHub **org and repo IDs** from the GitHub API.
 
 <Check
   id="read-details"
   title="Read the account and repository details"
-  description="One pass, four values: the AWS account and partition from your confirmed credentials, and the deploy branch and layout of the repository you selected. Nothing is changed — click **Check** and the values appear under *View Outputs*."
+  description="One pass, six values: the AWS account and partition from your confirmed credentials, the deploy branch and layout of the repository you selected, and its numeric GitHub org and repo IDs. Nothing is changed — click **Check** and the values appear under *View Outputs*."
   awsAuthId="aws-auth"
   gitAuthId="github-auth"
   repository="clone"
@@ -276,7 +276,7 @@ you chose above. What it finds is matched against the answers in the **Existing 
   description="Decides what to do about an OIDC provider that already exists, and stops if IAM roles with your chosen prefix are already taken — the bootstrap always creates its own roles and policies, so a name clash would fail the apply after everything had been generated."
   inputsId="config"
   awsAuthId="aws-auth"
-  env={{ RB_AddStsAudienceIfMissing: "{{ .inputs.AddStsAudienceIfMissing }}", RB_ExistingOIDCProvider: "{{ .inputs.ExistingOIDCProvider }}", RB_Issuer: "{{ .inputs.Issuer }}", RB_OIDCResourcePrefix: "{{ .inputs.OIDCResourcePrefix }}", RB_out_clone_org_id: "{{ .outputs.read_details.github_org_id }}", RB_out_clone_repo_id: "{{ .outputs.read_details.github_repo_id }}", RB_out_clone_repo_name: "{{ .outputs.clone.repo_name }}", RB_out_clone_repo_owner: "{{ .outputs.clone.repo_owner }}", RB_out_read_details_aws_account_id: "{{ .outputs.read_details.aws_account_id }}", RB_out_read_details_partition: "{{ .outputs.read_details.partition }}" }}
+  env={{ RB_AddStsAudienceIfMissing: "{{ .inputs.AddStsAudienceIfMissing }}", RB_ExistingOIDCProvider: "{{ .inputs.ExistingOIDCProvider }}", RB_Issuer: "{{ .inputs.Issuer }}", RB_OIDCResourcePrefix: "{{ .inputs.OIDCResourcePrefix }}", RB_out_read_details_github_org_id: "{{ .outputs.read_details.github_org_id }}", RB_out_read_details_github_repo_id: "{{ .outputs.read_details.github_repo_id }}", RB_out_clone_repo_name: "{{ .outputs.clone.repo_name }}", RB_out_clone_repo_owner: "{{ .outputs.clone.repo_owner }}", RB_out_read_details_aws_account_id: "{{ .outputs.read_details.aws_account_id }}", RB_out_read_details_partition: "{{ .outputs.read_details.partition }}" }}
   outputs={["oidc_import_existing", "exclude_oidc_provider", "additional_audiences", "oidc_provider_tags"]}
   path="scripts/plan-imports.sh"
 />
@@ -292,7 +292,7 @@ fails the run stops there and names it.
   inputsId="config"
   gitAuthId="github-auth"
   repository="clone"
-  env={{ RB_AWSRegion: "{{ .inputs.AWSRegion }}", RB_AccountName: "{{ .inputs.AccountName }}", RB_DeployBranch: "{{ .outputs.read_details.deploy_branch }}", RB_IaCTool: "{{ .inputs.IaCTool }}", RB_IncludeDriftDetection: "{{ .inputs.IncludeDriftDetection }}", RB_Issuer: "{{ .inputs.Issuer }}", RB_OIDCResourcePrefix: "{{ .inputs.OIDCResourcePrefix }}", RB_OpenTofuVersion: "{{ .inputs.OpenTofuVersion }}", RB_StateBucketName: "{{ .inputs.StateBucketName }}", RB_TerragruntScaleCatalogRef: "{{ .inputs.TerragruntScaleCatalogRef }}", RB_TerragruntScaleCatalogRefOverride: "{{ .inputs.TerragruntScaleCatalogRefOverride }}", RB_TerraformVersion: "{{ .inputs.TerraformVersion }}", RB_TerragruntVersion: "{{ .inputs.TerragruntVersion }}", RB_out_clone_org_id: "{{ .outputs.read_details.github_org_id }}", RB_out_clone_repo_id: "{{ .outputs.read_details.github_repo_id }}", RB_out_clone_repo_name: "{{ .outputs.clone.repo_name }}", RB_out_clone_repo_owner: "{{ .outputs.clone.repo_owner }}", RB_out_read_details_aws_account_id: "{{ .outputs.read_details.aws_account_id }}", RB_out_read_details_partition: "{{ .outputs.read_details.partition }}", RB_out_read_details_repo_mode: "{{ .outputs.read_details.repo_mode }}", RB_out_plan_imports_additional_audiences: "{{ .outputs.plan_imports.additional_audiences }}", RB_out_plan_imports_exclude_oidc_provider: "{{ .outputs.plan_imports.exclude_oidc_provider }}", RB_out_plan_imports_oidc_import_existing: "{{ .outputs.plan_imports.oidc_import_existing }}", RB_out_plan_imports_oidc_provider_tags: "{{ .outputs.plan_imports.oidc_provider_tags }}", RB_out_resolve_versions_catalog_ref: "{{ .outputs.resolve_versions.catalog_ref }}", RB_out_resolve_versions_opentofu_version: "{{ .outputs.resolve_versions.opentofu_version }}", RB_out_resolve_versions_terraform_version: "{{ .outputs.resolve_versions.terraform_version }}", RB_out_resolve_versions_terragrunt_version: "{{ .outputs.resolve_versions.terragrunt_version }}", RB_OverwriteWorkflows: "{{ .inputs.OverwriteWorkflows }}" }}
+  env={{ RB_AWSRegion: "{{ .inputs.AWSRegion }}", RB_AccountName: "{{ .inputs.AccountName }}", RB_DeployBranch: "{{ .outputs.read_details.deploy_branch }}", RB_IaCTool: "{{ .inputs.IaCTool }}", RB_IncludeDriftDetection: "{{ .inputs.IncludeDriftDetection }}", RB_Issuer: "{{ .inputs.Issuer }}", RB_OIDCResourcePrefix: "{{ .inputs.OIDCResourcePrefix }}", RB_OpenTofuVersion: "{{ .inputs.OpenTofuVersion }}", RB_StateBucketName: "{{ .inputs.StateBucketName }}", RB_TerragruntScaleCatalogRef: "{{ .inputs.TerragruntScaleCatalogRef }}", RB_TerragruntScaleCatalogRefOverride: "{{ .inputs.TerragruntScaleCatalogRefOverride }}", RB_TerraformVersion: "{{ .inputs.TerraformVersion }}", RB_TerragruntVersion: "{{ .inputs.TerragruntVersion }}", RB_out_read_details_github_org_id: "{{ .outputs.read_details.github_org_id }}", RB_out_read_details_github_repo_id: "{{ .outputs.read_details.github_repo_id }}", RB_out_clone_repo_name: "{{ .outputs.clone.repo_name }}", RB_out_clone_repo_owner: "{{ .outputs.clone.repo_owner }}", RB_out_read_details_aws_account_id: "{{ .outputs.read_details.aws_account_id }}", RB_out_read_details_partition: "{{ .outputs.read_details.partition }}", RB_out_read_details_repo_mode: "{{ .outputs.read_details.repo_mode }}", RB_out_plan_imports_additional_audiences: "{{ .outputs.plan_imports.additional_audiences }}", RB_out_plan_imports_exclude_oidc_provider: "{{ .outputs.plan_imports.exclude_oidc_provider }}", RB_out_plan_imports_oidc_import_existing: "{{ .outputs.plan_imports.oidc_import_existing }}", RB_out_plan_imports_oidc_provider_tags: "{{ .outputs.plan_imports.oidc_provider_tags }}", RB_out_resolve_versions_catalog_ref: "{{ .outputs.resolve_versions.catalog_ref }}", RB_out_resolve_versions_opentofu_version: "{{ .outputs.resolve_versions.opentofu_version }}", RB_out_resolve_versions_terraform_version: "{{ .outputs.resolve_versions.terraform_version }}", RB_out_resolve_versions_terragrunt_version: "{{ .outputs.resolve_versions.terragrunt_version }}", RB_OverwriteWorkflows: "{{ .inputs.OverwriteWorkflows }}" }}
   path="scripts/setup-repository.sh"
   timeoutMs={900000}
 />

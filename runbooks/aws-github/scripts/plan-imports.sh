@@ -27,8 +27,8 @@ RB_AddStsAudienceIfMissing=$(rb_unquote "${RB_AddStsAudienceIfMissing:-}")
 RB_ExistingOIDCProvider=$(rb_unquote "${RB_ExistingOIDCProvider:-}")
 RB_Issuer=$(rb_unquote "${RB_Issuer:-}")
 RB_OIDCResourcePrefix=$(rb_unquote "${RB_OIDCResourcePrefix:-}")
-RB_out_clone_org_id=$(rb_unquote "${RB_out_clone_org_id:-}")
-RB_out_clone_repo_id=$(rb_unquote "${RB_out_clone_repo_id:-}")
+RB_out_read_details_github_org_id=$(rb_unquote "${RB_out_read_details_github_org_id:-}")
+RB_out_read_details_github_repo_id=$(rb_unquote "${RB_out_read_details_github_repo_id:-}")
 RB_out_clone_repo_name=$(rb_unquote "${RB_out_clone_repo_name:-}")
 RB_out_clone_repo_owner=$(rb_unquote "${RB_out_clone_repo_owner:-}")
 RB_out_read_details_aws_account_id=$(rb_unquote "${RB_out_read_details_aws_account_id:-}")
@@ -83,7 +83,7 @@ log_info "Neither ${PREFIX}-plan nor ${PREFIX}-apply exists yet; both will be cr
 # Not a blocker, but worth knowing: another set of roles may already be wired to this repository,
 # and two sets both trusting it is rarely intended.
 others=$(aws iam list-roles --output json 2>/dev/null | jq -r --arg prov "$OIDC_PROVIDER_ARN" \
-  --arg a "repo:${RB_out_clone_repo_owner}@${RB_out_clone_org_id}/${RB_out_clone_repo_name}@${RB_out_clone_repo_id}:" \
+  --arg a "repo:${RB_out_clone_repo_owner}@${RB_out_read_details_github_org_id}/${RB_out_clone_repo_name}@${RB_out_read_details_github_repo_id}:" \
   --arg b "repo:${RB_out_clone_repo_owner}/${RB_out_clone_repo_name}:" '
   .Roles[]? as $r
   | ($r.AssumeRolePolicyDocument.Statement // [])[]
