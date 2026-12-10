@@ -43,7 +43,7 @@ variables:
     type: string
     description: The Git reference of the Terragrunt Scale catalog to use.
     order: 7
-    default: "v1.17.0"
+    default: "v1.22.0"
 
   - name: OIDCResourcePrefix
     type: string

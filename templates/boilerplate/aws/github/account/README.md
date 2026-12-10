@@ -27,7 +27,7 @@ boilerplate \
 | `GitHubOrgName` | yes | | GitHub organization that owns the repository. |
 | `GitHubRepoName` | yes | | Repository name; only workflows in this repo may assume the IAM roles. |
 | `DeployBranch` | no | `main` | Branch granted the apply role. |
-| `TerragruntScaleCatalogRef` | no | `v1.17.0` | Git ref of this catalog to pin the stack source to. |
+| `TerragruntScaleCatalogRef` | no | `v1.22.0` | Git ref of this catalog to pin the stack source to. |
 | `OIDCResourcePrefix` | no | `pipelines` | Prefix for the IAM role names (`<prefix>-plan`, `<prefix>-apply`). |
 | `Issuer` | no | computed | Override for the OIDC issuer URL. |
 | `AdditionalAudiences` | no | `[]` | Extra audiences appended to `sts.amazonaws.com`. |
@@ -43,10 +43,10 @@ If the account already contains IAM resources with the same names, set the match
 | `OIDCProviderTags` | Tags to set on an imported provider |
 | `PlanIAMRoleImportExisting` | `<prefix>-plan` role |
 | `PlanIamPolicyImportExisting` | `<prefix>-plan` policy |
-| `PlanIAMRolePolicyAttachmentImportExisting` | plan role-policy attachment |
+| `PlanIAMRolePolicyAttachmentImportExisting` | plan role-policy attachment, only with a `TerragruntScaleCatalogRef` older than `v1.22.0`. Catalog `v1.22.0` and later accept and ignore it, because the plan policy unit adopts the existing attachment without an import. |
 | `ApplyIAMRoleImportExisting` | `<prefix>-apply` role |
 | `ApplyIamPolicyImportExisting` | `<prefix>-apply` policy |
-| `ApplyIAMRolePolicyAttachmentImportExisting` | apply role-policy attachment |
+| `ApplyIAMRolePolicyAttachmentImportExisting` | apply role-policy attachment, only with a `TerragruntScaleCatalogRef` older than `v1.22.0`. Catalog `v1.22.0` and later accept and ignore it, because the apply policy unit adopts the existing attachment without an import. |
 
 ## How It Works
 

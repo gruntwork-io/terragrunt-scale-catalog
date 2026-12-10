@@ -29,7 +29,7 @@ boilerplate \
 | `GitLabProjectId` | yes | | Numeric project ID. The plan identity's flexible federated identity credential matches it, because Entra ID requires an immutable claim alongside the name-based `sub`. |
 | `AzureLocation` | yes | | Azure region for the subscription's state-backend resources. |
 | `DeployBranch` | no | `main` | Branch granted the apply role. |
-| `TerragruntScaleCatalogRef` | no | `v1.17.0` | Git ref of this catalog to pin the stack source to. |
+| `TerragruntScaleCatalogRef` | no | `v1.22.0` | Git ref of this catalog to pin the stack source to. |
 | `OIDCResourcePrefix` | no | `pipelines` | Prefix applied to the Entra ID resources. |
 | `Issuer` | no | computed | Override for the OIDC issuer URL (useful for self-hosted GitLab). |
 
