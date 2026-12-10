@@ -2,7 +2,7 @@
 
 Boilerplate template that scaffolds the project-level bootstrap configuration for Terragrunt Scale on GCP with GitLab CI.
 
-Rendering this template produces a `{{ .ProjectName }}/pipelines-identity/` directory containing a `terragrunt.stack.hcl` that references the [`stacks/gcp/gitlab/pipelines-identity`](../../../../stacks/gcp/gitlab/pipelines-identity) stack. Applying that stack provisions a Workload Identity Pool, Workload Identity Pool Provider, and the `plan`/`apply` service accounts with IAM bindings that GitLab CI pipelines use to authenticate to GCP.
+Rendering this template produces a `{{ .ProjectName }}/pipelines-identity/` directory containing a `terragrunt.stack.hcl` that references the [`stacks/gcp/gitlab/pipelines-identity`](../../../../../stacks/gcp/gitlab/pipelines-identity) stack. Applying that stack provisions a Workload Identity Pool, Workload Identity Pool Provider, and the `plan`/`apply` service accounts with IAM bindings that GitLab CI pipelines use to authenticate to GCP.
 
 This template is typically pulled in as a dependency of the sibling [`infrastructure-live`](../infrastructure-live) template, but it can also be rendered on its own to add another project to an existing Terragrunt Scale repository.
 
@@ -51,9 +51,7 @@ boilerplate \
 | `ApplyWorkloadIdentityBindingImportExisting` | no | `false` | Import an existing apply SA Workload Identity IAM binding instead of creating one. |
 | `ApplyProjectIAMBindingsImportExisting` | no | `false` | Import existing apply SA project IAM role bindings instead of creating them. |
 
-The [`.dependencies/gcp/project`](../../../.dependencies/gcp/project) dependency also requires this variable (no default):
-
-- `GCPRegion`: GCP region used to configure the Google provider and GCS state backend.
+Also required by the [`.dependencies/gcp/project`](../../../.dependencies/gcp/project) dependency: `GCPRegion`.
 
 ## How It Works
 

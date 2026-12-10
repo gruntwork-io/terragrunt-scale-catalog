@@ -2,7 +2,7 @@
 
 Boilerplate template that scaffolds the account-level bootstrap configuration for Terragrunt Scale on AWS with GitHub Actions.
 
-Rendering this template produces a `{{ .AccountName }}/_global/pipelines-identity/` directory containing a `terragrunt.stack.hcl` that references the [`stacks/aws/github/pipelines-identity`](../../../../stacks/aws/github/pipelines-identity) stack. Applying that stack provisions an OIDC provider and the `plan`/`apply` IAM roles that GitHub Actions workflows assume.
+Rendering this template produces a `{{ .AccountName }}/_global/pipelines-identity/` directory containing a `terragrunt.stack.hcl` that references the [`stacks/aws/github/pipelines-identity`](../../../../../stacks/aws/github/pipelines-identity) stack. Applying that stack provisions an OIDC provider and the `plan`/`apply` IAM roles that GitHub Actions workflows assume.
 
 This template is typically pulled in as a dependency of the sibling [`infrastructure-live`](../infrastructure-live) template, but it can also be rendered on its own to add another account to an existing Terragrunt Scale repository.
 
@@ -34,12 +34,9 @@ boilerplate \
 | `Issuer` | no | computed | Override for the OIDC issuer URL. |
 | `AdditionalAudiences` | no | `[]` | Extra audiences appended to `sts.amazonaws.com`. |
 | `ExcludeOIDCProvider` | no | `false` | Skip provisioning the OIDC provider (reuse an existing one in the account). |
-| `Partition` | no | `aws` | AWS partition to use: `aws`, `aws-us-gov` or `aws-cn`. |
+| `Partition` | no | `aws` | AWS partition: `aws`, `aws-us-gov` or `aws-cn`. |
 
-The [`.dependencies/aws/account`](../../../.dependencies/aws/account) dependency also requires these variables (no defaults):
-
-- `AWSRegion`: AWS region to configure the AWS provider for.
-- `StateBucketName`: Name of the S3 bucket for OpenTofu state. Must be globally unique and follow S3 naming rules.
+Also required by the [`.dependencies/aws/account`](../../../.dependencies/aws/account) dependency: `AWSRegion`, `StateBucketName`.
 
 ### Importing Existing Resources
 
@@ -51,10 +48,10 @@ If the account already contains IAM resources with the same names, set the match
 | `OIDCProviderTags` | Tags to set on an imported provider |
 | `PlanIAMRoleImportExisting` | `<prefix>-plan` role |
 | `PlanIamPolicyImportExisting` | `<prefix>-plan` policy |
-| `PlanIAMRolePolicyAttachmentImportExisting` | plan role-policy attachment, only with a `TerragruntScaleCatalogRef` older than `v1.22.0`. Catalog `v1.22.0` and later accept and ignore it, because the plan policy unit adopts the existing attachment without an import. |
+| `PlanIAMRolePolicyAttachmentImportExisting` | plan role-policy attachment (ignored from catalog `v1.22.0`) |
 | `ApplyIAMRoleImportExisting` | `<prefix>-apply` role |
 | `ApplyIamPolicyImportExisting` | `<prefix>-apply` policy |
-| `ApplyIAMRolePolicyAttachmentImportExisting` | apply role-policy attachment, only with a `TerragruntScaleCatalogRef` older than `v1.22.0`. Catalog `v1.22.0` and later accept and ignore it, because the apply policy unit adopts the existing attachment without an import. |
+| `ApplyIAMRolePolicyAttachmentImportExisting` | apply role-policy attachment (ignored from catalog `v1.22.0`) |
 
 ## How It Works
 

@@ -2,7 +2,7 @@
 
 Boilerplate template that scaffolds the account-level bootstrap configuration for Terragrunt Scale on AWS with GitLab CI.
 
-Rendering this template produces a `{{ .AccountName }}/_global/pipelines-identity/` directory containing a `terragrunt.stack.hcl` that references the [`stacks/aws/gitlab/pipelines-identity`](../../../../stacks/aws/gitlab/pipelines-identity) stack. Applying that stack provisions an OIDC provider and the `plan`/`apply` IAM roles that GitLab CI jobs assume.
+Rendering this template produces a `{{ .AccountName }}/_global/pipelines-identity/` directory containing a `terragrunt.stack.hcl` that references the [`stacks/aws/gitlab/pipelines-identity`](../../../../../stacks/aws/gitlab/pipelines-identity) stack. Applying that stack provisions an OIDC provider and the `plan`/`apply` IAM roles that GitLab CI jobs assume.
 
 This template is typically pulled in as a dependency of the sibling [`infrastructure-live`](../infrastructure-live) template, but it can also be rendered on its own to add another account to an existing Terragrunt Scale repository.
 
@@ -32,12 +32,9 @@ boilerplate \
 | `TerragruntScaleCatalogRef` | no | `v1.22.0` | Git ref of this catalog to pin the stack source to. |
 | `OIDCResourcePrefix` | no | `pipelines` | Prefix for the IAM role names. |
 | `Issuer` | no | computed | Override for the OIDC issuer URL (useful for self-hosted GitLab). |
-| `Partition` | no | `aws` | AWS partition to use: `aws`, `aws-us-gov` or `aws-cn`. |
+| `Partition` | no | `aws` | AWS partition: `aws`, `aws-us-gov` or `aws-cn`. |
 
-The [`.dependencies/aws/account`](../../../.dependencies/aws/account) dependency also requires these variables (no defaults):
-
-- `AWSRegion`: AWS region to configure the AWS provider for.
-- `StateBucketName`: Name of the S3 bucket for OpenTofu state. Must be globally unique and follow S3 naming rules.
+Also required by the [`.dependencies/aws/account`](../../../.dependencies/aws/account) dependency: `AWSRegion`, `StateBucketName`.
 
 ## How It Works
 

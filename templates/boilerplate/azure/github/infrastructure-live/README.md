@@ -29,13 +29,7 @@ boilerplate \
 
 All variables accepted by the [`subscription`](../subscription) template are accepted here too, since this template depends on it.
 
-Through the [`subscription`](../subscription) template, the [`.dependencies/azure/subscription`](../../../.dependencies/azure/subscription) dependency also requires these variables (no defaults):
-
-- `AzureTenantID`: Azure tenant ID.
-- `AzureSubscriptionID`: Azure subscription ID.
-- `StateResourceGroupName`: Resource group for OpenTofu state.
-- `StateStorageAccountName`: Storage account for OpenTofu state. Must be globally unique, 3 to 24 characters, lowercase letters and numbers only.
-- `StateStorageContainerName`: Storage container for OpenTofu state.
+Also required by the [`.dependencies/azure/subscription`](../../../.dependencies/azure/subscription) dependency of the [`subscription`](../subscription) template: `AzureTenantID`, `AzureSubscriptionID`, `StateResourceGroupName`, `StateStorageAccountName`, `StateStorageContainerName`.
 
 ## Composed Dependencies
 

@@ -20,10 +20,7 @@ boilerplate \
 
 All variables accepted by the [`account`](../account) template are accepted here too, since this template depends on it.
 
-Through the [`account`](../account) template, the [`.dependencies/aws/account`](../../../.dependencies/aws/account) dependency also requires these variables (no defaults):
-
-- `AWSRegion`: AWS region to configure the AWS provider for.
-- `StateBucketName`: Name of the S3 bucket for OpenTofu state. Must be globally unique and follow S3 naming rules.
+Also required by the [`.dependencies/aws/account`](../../../.dependencies/aws/account) dependency of the [`account`](../account) template: `AWSRegion`, `StateBucketName`.
 
 ## Composed Dependencies
 

@@ -29,9 +29,7 @@ Boilerplate will prompt for any variable not supplied on the command line.
 
 All variables accepted by the [`project`](../project) template (e.g. `ProjectName`, `GCPProjectID`, `GCPProjectNumber`, `GitHubOrgName`, `GitHubRepoName`, `GCPRegion`, `StateBucketName`, and the Workload Identity overrides) are accepted here too, since this template depends on it.
 
-Through the [`project`](../project) template, the [`.dependencies/gcp/project`](../../../.dependencies/gcp/project) dependency also requires this variable (no default):
-
-- `GCPRegion`: GCP region used to configure the Google provider and GCS state backend.
+Also required by the [`.dependencies/gcp/project`](../../../.dependencies/gcp/project) dependency of the [`project`](../project) template: `GCPRegion`.
 
 ## Composed Dependencies
 

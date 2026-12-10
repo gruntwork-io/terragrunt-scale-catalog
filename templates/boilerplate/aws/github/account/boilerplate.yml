@@ -108,10 +108,7 @@ variables:
 
   - name: PlanIAMRolePolicyAttachmentImportExisting
     type: bool
-    description: >-
-      Catalog v1.22.0 and later accept and ignore this value, because the plan IAM policy unit
-      adopts the existing attachment without an import. With an older TerragruntScaleCatalogRef,
-      it imports the existing plan IAM role policy attachment.
+    description: Whether to import an existing plan IAM role policy attachment (ignored from catalog v1.22.0).
     default: false
     order: 17
 
@@ -129,10 +126,7 @@ variables:
 
   - name: ApplyIAMRolePolicyAttachmentImportExisting
     type: bool
-    description: >-
-      Catalog v1.22.0 and later accept and ignore this value, because the apply IAM policy unit
-      adopts the existing attachment without an import. With an older TerragruntScaleCatalogRef,
-      it imports the existing apply IAM role policy attachment.
+    description: Whether to import an existing apply IAM role policy attachment (ignored from catalog v1.22.0).
     default: false
     order: 20
 

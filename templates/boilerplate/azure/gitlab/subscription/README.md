@@ -2,7 +2,7 @@
 
 Boilerplate template that scaffolds the subscription-level bootstrap configuration for Terragrunt Scale on Azure with GitLab CI.
 
-Rendering this template produces a `{{ .SubscriptionName }}/pipelines-identity/` directory containing a `terragrunt.stack.hcl` that references the [`stacks/azure/gitlab/pipelines-identity`](../../../../stacks/azure/gitlab/pipelines-identity) stack. Applying that stack provisions the Entra ID application, service principal, federated identity credentials, and role assignments that GitLab CI jobs use to authenticate to Azure.
+Rendering this template produces a `{{ .SubscriptionName }}/pipelines-identity/` directory containing a `terragrunt.stack.hcl` that references the [`stacks/azure/gitlab/pipelines-identity`](../../../../../stacks/azure/gitlab/pipelines-identity) stack. Applying that stack provisions the Entra ID application, service principal, federated identity credentials, and role assignments that GitLab CI jobs use to authenticate to Azure.
 
 This template is typically pulled in as a dependency of the sibling [`infrastructure-live`](../infrastructure-live) template, but it can also be rendered on its own to add another subscription to an existing Terragrunt Scale repository.
 
@@ -38,13 +38,7 @@ boilerplate \
 | `OIDCResourcePrefix` | no | `pipelines` | Prefix applied to the Entra ID resources. |
 | `Issuer` | no | computed | Override for the OIDC issuer URL (useful for self-hosted GitLab). |
 
-The [`.dependencies/azure/subscription`](../../../.dependencies/azure/subscription) dependency also requires these variables (no defaults):
-
-- `AzureTenantID`: Azure tenant ID.
-- `AzureSubscriptionID`: Azure subscription ID.
-- `StateResourceGroupName`: Resource group for OpenTofu state.
-- `StateStorageAccountName`: Storage account for OpenTofu state. Must be globally unique, 3 to 24 characters, lowercase letters and numbers only.
-- `StateStorageContainerName`: Storage container for OpenTofu state.
+Also required by the [`.dependencies/azure/subscription`](../../../.dependencies/azure/subscription) dependency: `AzureTenantID`, `AzureSubscriptionID`, `StateResourceGroupName`, `StateStorageAccountName`, `StateStorageContainerName`.
 
 ## How It Works
 
