@@ -24,8 +24,14 @@ dependency "custom_role" {
   }
 }
 
+locals {
+  // Optional: whether to import the existing bucket IAM binding rather than create it.
+  // Missing behaves like false: no import.
+  import_existing = try(values.import_existing, false)
+}
+
 generate "import" {
-  disable   = values.import_existing ? false : true
+  disable   = local.import_existing ? false : true
   path      = "import.tf"
   if_exists = "overwrite_terragrunt"
   contents  = <<EOF

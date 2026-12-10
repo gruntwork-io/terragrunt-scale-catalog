@@ -18,16 +18,19 @@ locals {
   // and reading that one would start managing attachments that a separate attachment unit still manages.
   attach_to_iam_role_config_path = try(values.attach_to_iam_role_config_path, null)
   attach_to_role                 = local.attach_to_iam_role_config_path != null && local.attach_to_iam_role_config_path != ""
+
+  // Optional: the ARN of an existing policy to import. Missing behaves like empty: no import.
+  import_arn = try(values.import_arn, "")
 }
 
 generate "import" {
-  disable   = values.import_arn == ""
+  disable   = local.import_arn == ""
   path      = "import.tf"
   if_exists = "overwrite_terragrunt"
   contents  = <<EOF
 import {
   to = aws_iam_policy.policy
-  id = "${values.import_arn}"
+  id = "${local.import_arn}"
 }
 EOF
 }

@@ -24,14 +24,20 @@ dependency "iam_policy" {
   }
 }
 
+locals {
+  // Optional: an existing attachment to import, as "<role-name>/<policy-arn>". Missing behaves like
+  // empty: no import.
+  import_arn = try(values.import_arn, "")
+}
+
 generate "import" {
-  disable   = values.import_arn == ""
+  disable   = local.import_arn == ""
   path      = "import.tf"
   if_exists = "overwrite_terragrunt"
   contents  = <<EOF
 import {
   to = aws_iam_role_policy_attachment.arn_policy_attachments_for_role
-  id = "${values.import_arn}"
+  id = "${local.import_arn}"
 }
 EOF
 }
