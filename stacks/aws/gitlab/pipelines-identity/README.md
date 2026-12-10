@@ -79,7 +79,22 @@ for role in "$prefix-plan" "$prefix-apply"; do
 done
 ```
 
-The `DeleteConflict` error names the old policy. The new policy is the other one listed, `<role>-<hash>`, which the error does not name. From each role that lists both, detach the policy named in the error, and only that one:
+A role that needs the fix lists two policies, in no fixed order. After a pending `DeleteConflict` on v1.11.1 or later, both are named `<role>-<hash>`, with different hashes. Coming from a version before v1.11.1, the old one is the plain `<role>`, with no hash.
+
+To tell them apart, ask the policy units which policy they manage. With credentials that can read the stack's state, run this from the directory that holds your `terragrunt.stack.hcl`:
+
+```bash
+terragrunt stack generate
+terragrunt stack output
+```
+
+The `arn` under `plan_iam_policy` is the plan role's new policy, and the `arn` under `apply_iam_policy` is the apply role's. They sit under the name of your stack block, such as `pipelines_identity`. The failed apply recorded the new policy as the unit's current policy, and kept the old one only to delete it. The old policy is the other one the role lists. It is also the one the `DeleteConflict` error names, if you still have that error. As a second check, the new policy is the one created later:
+
+```bash
+aws iam get-policy --policy-arn <policy-arn> --query Policy.CreateDate --output text
+```
+
+From each role that lists both, detach the old policy, and only that one: it is not the unit's `arn`, and it is named `<role>` or `<role>-` followed by 8 hexadecimal characters. Leave any other policy the role lists alone:
 
 ```bash
 aws iam detach-role-policy --role-name <role> --policy-arn <old-policy-arn>
