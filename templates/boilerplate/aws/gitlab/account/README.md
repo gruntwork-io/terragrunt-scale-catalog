@@ -13,6 +13,9 @@ boilerplate \
   --template-url 'github.com/gruntwork-io/terragrunt-scale-catalog//templates/boilerplate/aws/gitlab/account?ref=main' \
   --output-folder ./infrastructure-live \
   --var AccountName=prod \
+  --var AWSAccountID=111122223333 \
+  --var AWSRegion=us-east-1 \
+  --var StateBucketName=acme-prod-tfstate \
   --var GitLabGroupName=acme \
   --var GitLabProjectName=infrastructure-live
 ```
@@ -22,6 +25,7 @@ boilerplate \
 | Variable | Required | Default | Description |
 | --- | --- | --- | --- |
 | `AccountName` | yes | | Name of the AWS account being bootstrapped. |
+| `AWSAccountID` | yes | | 12-digit AWS account ID. |
 | `GitLabGroupName` | yes | | GitLab group that owns the project. |
 | `GitLabProjectName` | yes | | Project name; only CI jobs in this project may assume the IAM roles. |
 | `DeployBranch` | no | `main` | Branch granted the apply role. |

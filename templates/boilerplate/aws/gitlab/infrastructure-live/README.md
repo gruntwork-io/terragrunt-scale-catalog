@@ -11,6 +11,9 @@ boilerplate \
   --template-url 'github.com/gruntwork-io/terragrunt-scale-catalog//templates/boilerplate/aws/gitlab/infrastructure-live?ref=main' \
   --output-folder ./infrastructure-live \
   --var AccountName=prod \
+  --var AWSAccountID=111122223333 \
+  --var AWSRegion=us-east-1 \
+  --var StateBucketName=acme-prod-tfstate \
   --var GitLabGroupName=acme \
   --var GitLabProjectName=infrastructure-live
 ```

@@ -14,6 +14,8 @@ boilerplate \
   --output-folder ./infrastructure-live \
   --var AccountName=prod \
   --var AWSAccountID=111122223333 \
+  --var AWSRegion=us-east-1 \
+  --var StateBucketName=acme-prod-tfstate \
   --var GitHubOrgName=acme \
   --var GitHubRepoName=infrastructure-live
 ```

@@ -11,6 +11,11 @@ boilerplate \
   --template-url 'github.com/gruntwork-io/terragrunt-scale-catalog//templates/boilerplate/azure/github/infrastructure-live?ref=main' \
   --output-folder ./infrastructure-live \
   --var SubscriptionName=prod \
+  --var AzureTenantID=00000000-0000-0000-0000-000000000000 \
+  --var AzureSubscriptionID=11111111-1111-1111-1111-111111111111 \
+  --var StateResourceGroupName=acme-prod-tfstate \
+  --var StateStorageAccountName=acmeprodtfstate \
+  --var StateStorageContainerName=tfstate \
   --var GitHubOrgName=acme \
   --var GitHubRepoName=infrastructure-live \
   --var AzureLocation=eastus
