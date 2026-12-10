@@ -28,6 +28,7 @@ boilerplate \
 | `TerragruntScaleCatalogRef` | no | `v1.22.0` | Git ref of this catalog to pin the stack source to. |
 | `OIDCResourcePrefix` | no | `pipelines` | Prefix for the IAM role names. |
 | `Issuer` | no | computed | Override for the OIDC issuer URL (useful for self-hosted GitLab). |
+| `Partition` | no | `aws` | AWS partition to use: `aws`, `aws-us-gov` or `aws-cn`. |
 
 ## How It Works
 

@@ -32,6 +32,7 @@ boilerplate \
 | `Issuer` | no | computed | Override for the OIDC issuer URL. |
 | `AdditionalAudiences` | no | `[]` | Extra audiences appended to `sts.amazonaws.com`. |
 | `ExcludeOIDCProvider` | no | `false` | Skip provisioning the OIDC provider (reuse an existing one in the account). |
+| `Partition` | no | `aws` | AWS partition to use: `aws`, `aws-us-gov` or `aws-cn`. |
 
 ### Importing Existing Resources
 

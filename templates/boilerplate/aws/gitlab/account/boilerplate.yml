@@ -46,3 +46,9 @@ variables:
     description: The issuer URL for the OIDC provider (is computed dynamically from the SCM provider if not specified).
     default: ""
     order: 7
+
+  - name: Partition
+    type: string
+    description: The AWS partition to use (aws, aws-us-gov, or aws-cn).
+    default: "aws"
+    order: 8

@@ -161,3 +161,9 @@ variables:
       trust). The plan role is already StringLike. Leave empty to keep the default exact-repo sub.
     default: ""
     order: 23
+
+  - name: Partition
+    type: string
+    description: The AWS partition to use (aws, aws-us-gov, or aws-cn).
+    default: "aws"
+    order: 24
