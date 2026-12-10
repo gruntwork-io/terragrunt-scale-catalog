@@ -14,14 +14,18 @@ terraform {
   update_source_with_cas = true
 }
 
+locals {
+  import_arn = try(values.import_arn, "")
+}
+
 generate "import" {
-  disable   = values.import_arn == ""
+  disable   = local.import_arn == ""
   path      = "import.tf"
   if_exists = "overwrite_terragrunt"
   contents  = <<EOF
 import {
   to = aws_iam_openid_connect_provider.identity_provider
-  id = "${values.import_arn}"
+  id = "${local.import_arn}"
 }
 EOF
 }

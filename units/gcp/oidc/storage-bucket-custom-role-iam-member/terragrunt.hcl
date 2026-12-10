@@ -24,8 +24,12 @@ dependency "custom_role" {
   }
 }
 
+locals {
+  import_existing = try(values.import_existing, false)
+}
+
 generate "import" {
-  disable   = values.import_existing ? false : true
+  disable   = local.import_existing ? false : true
   path      = "import.tf"
   if_exists = "overwrite_terragrunt"
   contents  = <<EOF

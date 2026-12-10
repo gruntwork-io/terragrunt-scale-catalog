@@ -2,7 +2,7 @@
 
 Boilerplate template that scaffolds the subscription-level bootstrap configuration for Terragrunt Scale on Azure with GitHub Actions.
 
-Rendering this template produces a `{{ .SubscriptionName }}/pipelines-identity/` directory containing a `terragrunt.stack.hcl` that references the [`stacks/azure/github/pipelines-identity`](../../../../stacks/azure/github/pipelines-identity) stack. Applying that stack provisions the Entra ID application, service principal, federated identity credentials, and role assignments that GitHub Actions workflows use to authenticate to Azure.
+Rendering this template produces a `{{ .SubscriptionName }}/pipelines-identity/` directory containing a `terragrunt.stack.hcl` that references the [`stacks/azure/github/pipelines-identity`](../../../../../stacks/azure/github/pipelines-identity) stack. Applying that stack provisions the Entra ID application, service principal, federated identity credentials, and role assignments that GitHub Actions workflows use to authenticate to Azure.
 
 This template is typically pulled in as a dependency of the sibling [`infrastructure-live`](../infrastructure-live) template, but it can also be rendered on its own to add another subscription to an existing Terragrunt Scale repository.
 
@@ -13,6 +13,11 @@ boilerplate \
   --template-url 'github.com/gruntwork-io/terragrunt-scale-catalog//templates/boilerplate/azure/github/subscription?ref=main' \
   --output-folder ./infrastructure-live \
   --var SubscriptionName=prod \
+  --var AzureTenantID=00000000-0000-0000-0000-000000000000 \
+  --var AzureSubscriptionID=11111111-1111-1111-1111-111111111111 \
+  --var StateResourceGroupName=acme-prod-tfstate \
+  --var StateStorageAccountName=acmeprodtfstate \
+  --var StateStorageContainerName=tfstate \
   --var GitHubOrgName=acme \
   --var GitHubRepoName=infrastructure-live \
   --var AzureLocation=eastus
@@ -27,11 +32,13 @@ boilerplate \
 | `GitHubRepoName` | yes | | Repository name; only workflows in this repo may authenticate. |
 | `AzureLocation` | yes | | Azure region for the subscription's state-backend resources. |
 | `DeployBranch` | no | `main` | Branch granted the apply role. |
-| `TerragruntScaleCatalogRef` | no | `v1.17.0` | Git ref of this catalog to pin the stack source to. |
+| `TerragruntScaleCatalogRef` | no | `v1.22.0` | Git ref of this catalog to pin the stack source to. |
 | `OIDCResourcePrefix` | no | `pipelines` | Prefix applied to the Entra ID resources. |
 | `Issuer` | no | computed | Override for the OIDC issuer URL. |
 
+Also required by the [`.dependencies/azure/subscription`](../../../.dependencies/azure/subscription) dependency: `AzureTenantID`, `AzureSubscriptionID`, `StateResourceGroupName`, `StateStorageAccountName`, `StateStorageContainerName`.
+
 ## How It Works
 
-- `boilerplate.yml` declares the variables above and a dependency on [`.dependencies/azure/subscription`](../../../.dependencies/azure/subscription), which contributes `sub.hcl` and the `.gruntwork/environment-<sub>.hcl` file the rendered stack reads.
+- `boilerplate.yml` declares the variables in the table above and a dependency on [`.dependencies/azure/subscription`](../../../.dependencies/azure/subscription), which contributes `sub.hcl` and the `.gruntwork/environment-<sub>.hcl` file the rendered stack reads.
 - `skip_files` excludes this README from the rendered output so the scaffolded repository does not inherit catalog-internal documentation.

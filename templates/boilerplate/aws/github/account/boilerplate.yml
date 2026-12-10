@@ -55,7 +55,7 @@ variables:
   - name: TerragruntScaleCatalogRef
     type: string
     description: The Git reference of the Terragrunt catalog to use.
-    default: "v1.17.0"
+    default: "v1.22.0"
     order: 8
 
   - name: OIDCResourcePrefix
@@ -108,7 +108,7 @@ variables:
 
   - name: PlanIAMRolePolicyAttachmentImportExisting
     type: bool
-    description: Whether to import an existing plan IAM role policy attachment.
+    description: Whether to import an existing plan IAM role policy attachment (ignored from catalog v1.22.0).
     default: false
     order: 17
 
@@ -126,7 +126,7 @@ variables:
 
   - name: ApplyIAMRolePolicyAttachmentImportExisting
     type: bool
-    description: Whether to import an existing apply IAM role policy attachment.
+    description: Whether to import an existing apply IAM role policy attachment (ignored from catalog v1.22.0).
     default: false
     order: 20
 
@@ -155,3 +155,9 @@ variables:
       trust). The plan role is already StringLike. Leave empty to keep the default exact-repo sub.
     default: ""
     order: 23
+
+  - name: Partition
+    type: string
+    description: The AWS partition to use (aws, aws-us-gov, or aws-cn).
+    default: "aws"
+    order: 24

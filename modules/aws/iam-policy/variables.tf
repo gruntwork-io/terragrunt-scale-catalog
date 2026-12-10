@@ -27,3 +27,9 @@ variable "tags" {
   type        = map(string)
   default     = {}
 }
+
+variable "role_name" {
+  description = "The name of an IAM role to attach the policy to. Leave null or empty to create the policy only."
+  type        = string
+  default     = null
+}

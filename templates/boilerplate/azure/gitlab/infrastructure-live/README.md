@@ -11,6 +11,11 @@ boilerplate \
   --template-url 'github.com/gruntwork-io/terragrunt-scale-catalog//templates/boilerplate/azure/gitlab/infrastructure-live?ref=main' \
   --output-folder ./infrastructure-live \
   --var SubscriptionName=prod \
+  --var AzureTenantID=00000000-0000-0000-0000-000000000000 \
+  --var AzureSubscriptionID=11111111-1111-1111-1111-111111111111 \
+  --var StateResourceGroupName=acme-prod-tfstate \
+  --var StateStorageAccountName=acmeprodtfstate \
+  --var StateStorageContainerName=tfstate \
   --var GitLabGroupName=acme \
   --var GitLabProjectName=infrastructure-live \
   --var GitLabProjectId=12345678 \
@@ -18,6 +23,8 @@ boilerplate \
 ```
 
 All variables accepted by the [`subscription`](../subscription) template are accepted here too, since this template depends on it.
+
+Also required by the [`.dependencies/azure/subscription`](../../../.dependencies/azure/subscription) dependency of the [`subscription`](../subscription) template: `AzureTenantID`, `AzureSubscriptionID`, `StateResourceGroupName`, `StateStorageAccountName`, `StateStorageContainerName`.
 
 ## Composed Dependencies
 

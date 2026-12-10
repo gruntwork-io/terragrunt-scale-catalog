@@ -29,6 +29,8 @@ Boilerplate will prompt for any variable not supplied on the command line.
 
 All variables accepted by the [`project`](../project) template (e.g. `ProjectName`, `GCPProjectID`, `GCPProjectNumber`, `GitHubOrgName`, `GitHubRepoName`, `GCPRegion`, `StateBucketName`, and the Workload Identity overrides) are accepted here too, since this template depends on it.
 
+Also required by the [`.dependencies/gcp/project`](../../../.dependencies/gcp/project) dependency of the [`project`](../project) template: `GCPRegion`.
+
 ## Composed Dependencies
 
 This template is a thin composition layer. It renders by combining these dependency templates, in order:

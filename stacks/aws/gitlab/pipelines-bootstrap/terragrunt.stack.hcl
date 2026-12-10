@@ -60,13 +60,28 @@ locals {
 
   exclude_oidc_provider = try(values.exclude_oidc_provider, false)
 
-  plan_iam_role_import_existing              = try(values.plan_iam_role_import_existing, false)
-  plan_iam_policy_import_arn                 = try(values.plan_iam_policy_import_arn, "")
-  plan_iam_role_policy_attachment_import_arn = try(values.plan_iam_role_policy_attachment_import_arn, "")
+  // The iam-policy module names each policy "<name>-<sha256(policy)[:8]>". The import ARNs get the
+  // same suffix, unless they already end with it, so they match the real policy name.
+  plan_iam_policy_name_suffix  = substr(sha256(local.plan_iam_policy), 0, 8)
+  apply_iam_policy_name_suffix = substr(sha256(local.apply_iam_policy), 0, 8)
 
-  apply_iam_role_import_existing              = try(values.apply_iam_role_import_existing, false)
-  apply_iam_policy_import_arn                 = try(values.apply_iam_policy_import_arn, "")
-  apply_iam_role_policy_attachment_import_arn = try(values.apply_iam_role_policy_attachment_import_arn, "")
+  plan_iam_role_import_existing  = try(values.plan_iam_role_import_existing, false)
+  raw_plan_iam_policy_import_arn = try(values.plan_iam_policy_import_arn, "")
+  plan_iam_policy_import_arn = (
+    local.raw_plan_iam_policy_import_arn == "" || endswith(local.raw_plan_iam_policy_import_arn, "-${local.plan_iam_policy_name_suffix}")
+    ? local.raw_plan_iam_policy_import_arn
+    : "${local.raw_plan_iam_policy_import_arn}-${local.plan_iam_policy_name_suffix}"
+  )
+
+  apply_iam_role_import_existing  = try(values.apply_iam_role_import_existing, false)
+  raw_apply_iam_policy_import_arn = try(values.apply_iam_policy_import_arn, "")
+  apply_iam_policy_import_arn = (
+    local.raw_apply_iam_policy_import_arn == "" || endswith(local.raw_apply_iam_policy_import_arn, "-${local.apply_iam_policy_name_suffix}")
+    ? local.raw_apply_iam_policy_import_arn
+    : "${local.raw_apply_iam_policy_import_arn}-${local.apply_iam_policy_name_suffix}"
+  )
+
+  // The attachment import values are accepted and ignored: the policy units adopt existing attachments.
 
   oidc_provider_tags = try(values.oidc_provider_tags, {})
 }
@@ -125,6 +140,12 @@ unit "plan_iam_policy" {
   update_source_with_cas = true
 
   values = {
+    // Attached in this unit's state, so a policy change replaces the policy in one run.
+    attach_to_iam_role_config_path = "../iam-role"
+
+    // Used to generate accurate mock values; actual values come from dependencies
+    mock_iam_role_name = "${local.oidc_resource_prefix}-plan"
+
     name = "${local.oidc_resource_prefix}-plan"
 
     policy = local.plan_iam_policy
@@ -134,21 +155,12 @@ unit "plan_iam_policy" {
 }
 
 unit "plan_iam_role_policy_attachment" {
-  source = "../../../..//units/aws/oidc/iam-role-policy-attachment"
+  // Hands the attachment over to plan_iam_policy. Keep this unit and its path: emptying it would
+  // detach the policy, and removing it may.
+  source = "../../../..//units/aws/oidc/iam-role-policy-attachment-handoff"
   path   = "oidc/plan/iam-role-policy-attachment"
 
   update_source_with_cas = true
-
-  values = {
-    iam_role_config_path   = "../iam-role"
-    iam_policy_config_path = "../iam-policy"
-
-    // Used to generate accurate mock values; actual values come from dependencies
-    mock_iam_role_name  = "${local.oidc_resource_prefix}-plan"
-    mock_iam_policy_arn = "arn:${local.aws_partition}:iam::${local.aws_account_id}:policy/${local.oidc_resource_prefix}-plan"
-
-    import_arn = local.plan_iam_role_policy_attachment_import_arn
-  }
 }
 
 unit "apply_iam_role" {
@@ -181,7 +193,11 @@ unit "apply_iam_policy" {
   update_source_with_cas = true
 
   values = {
-    iam_role_config_path = "../iam-role"
+    // Attached in this unit's state, so a policy change replaces the policy in one run.
+    attach_to_iam_role_config_path = "../iam-role"
+
+    // Used to generate accurate mock values; actual values come from dependencies
+    mock_iam_role_name = "${local.oidc_resource_prefix}-apply"
 
     name = "${local.oidc_resource_prefix}-apply"
 
@@ -192,19 +208,10 @@ unit "apply_iam_policy" {
 }
 
 unit "apply_iam_role_policy_attachment" {
-  source = "../../../..//units/aws/oidc/iam-role-policy-attachment"
+  // Hands the attachment over to apply_iam_policy. Keep this unit and its path: emptying it would
+  // detach the policy, and removing it may.
+  source = "../../../..//units/aws/oidc/iam-role-policy-attachment-handoff"
   path   = "oidc/apply/iam-role-policy-attachment"
 
   update_source_with_cas = true
-
-  values = {
-    iam_role_config_path   = "../iam-role"
-    iam_policy_config_path = "../iam-policy"
-
-    // Used to generate accurate mock values; actual values come from dependencies
-    mock_iam_role_name  = "${local.oidc_resource_prefix}-apply"
-    mock_iam_policy_arn = "arn:${local.aws_partition}:iam::${local.aws_account_id}:policy/${local.oidc_resource_prefix}-apply"
-
-    import_arn = local.apply_iam_role_policy_attachment_import_arn
-  }
 }

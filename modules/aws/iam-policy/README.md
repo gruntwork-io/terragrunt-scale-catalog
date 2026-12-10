@@ -2,23 +2,31 @@
 
 ## Overview
 
-This OpenTofu module creates an AWS IAM policy. IAM policies define permissions that can be attached to IAM roles, users, or groups. This module is commonly used to create policies for OIDC-authenticated CI/CD pipelines.
+This OpenTofu module creates an AWS IAM policy and, optionally, attaches it to an IAM role. IAM policies define permissions that can be attached to IAM roles, users, or groups. This module is commonly used to create policies for OIDC-authenticated CI/CD pipelines.
 
 ## Inputs
 
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|----------|
-| name | The name of the IAM policy | `string` | n/a | yes |
+| name | The name of the IAM policy. The module appends `-` and an 8-character hash of `policy` | `string` | n/a | yes |
 | policy | The JSON policy document | `string` | n/a | yes |
 | path | The path for the IAM policy | `string` | `"/"` | no |
 | description | The description of the IAM policy | `string` | `""` | no |
 | tags | Tags to apply to the IAM policy | `map(string)` | `{}` | no |
+| role_name | The name of an IAM role to attach the policy to. Leave `null` or empty to create the policy only | `string` | `null` | no |
 
 ## Outputs
 
 | Name | Description |
 |------|-------------|
 | arn | The ARN of the IAM policy |
+| name | The name of the IAM policy, including the content hash suffix |
+
+## Attaching the Policy to a Role
+
+Attach with `role_name`, not in a separate state: a policy change replaces the policy, and only in this state can the old one be detached before it is deleted. Elsewhere, the delete fails with `DeleteConflict`.
+
+An existing attachment needs no import: the module adopts it (to import anyway: `aws_iam_role_policy_attachment.attachment[0]`, ID `<role-name>/<policy-arn>`).
 
 ## Policy Best Practices
 
@@ -75,7 +83,8 @@ Use different policies for read-only (plan) and write (apply) operations:
 ## Related Resources
 
 - [IAM OIDC Role Module](../iam-oidc-role/) - Roles that policies can be attached to
-- [IAM Role Policy Attachment Module](../iam-role-policy-attachment/) - Attach this policy to roles
+- [IAM Role Policy Attachment Module](../iam-role-policy-attachment/) - Attach a policy to a role in a separate state (prefer `role_name` for policies from this module)
+- [IAM Role Policy Attachment Handoff Module](../iam-role-policy-attachment-handoff/) - Hand an attachment from the IAM Role Policy Attachment Module over to this module
 
 ## References
 

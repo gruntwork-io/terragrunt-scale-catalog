@@ -32,7 +32,7 @@ variables:
   - name: TerragruntScaleCatalogRef
     type: string
     description: The Git reference of the Terragrunt catalog to use.
-    default: "v1.17.0"
+    default: "v1.22.0"
     order: 5
 
   - name: OIDCResourcePrefix
@@ -46,3 +46,14 @@ variables:
     description: The issuer URL for the OIDC provider (is computed dynamically from the SCM provider if not specified).
     default: ""
     order: 7
+
+  - name: Partition
+    type: string
+    description: The AWS partition to use (aws, aws-us-gov, or aws-cn).
+    default: "aws"
+    order: 8
+
+  - name: AWSAccountID
+    type: string
+    description: The ID of the AWS account you are bootstrapping Pipelines in.
+    order: 9

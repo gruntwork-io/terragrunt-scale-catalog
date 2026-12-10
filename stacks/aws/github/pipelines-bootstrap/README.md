@@ -29,6 +29,32 @@ This Terragrunt stack bootstraps AWS infrastructure for GitHub Actions with OIDC
 
 Read the [official Gruntwork Pipelines installation guide](https://docs.gruntwork.io/2.0/docs/pipelines/installation/addingnewrepo) for usage instructions.
 
+## Upgrading
+
+- Use OpenTofu or Terraform 1.10 or later.
+- Upgrade in a commit that does not also change the plan or apply policy.
+- `plan_iam_role_policy_attachment_import_arn` and `apply_iam_role_policy_attachment_import_arn` are now accepted and ignored.
+- If the last apply failed with `DeleteConflict`, or you are upgrading from before v1.11.1, the first apply after the upgrade fails once with `DeleteConflict`, and the role keeps the old policy's permissions until you detach it. Then follow [Recovering after the upgrade](#recovering-after-the-upgrade).
+- Alternatively, finish a pending `DeleteConflict` before you upgrade: run `terragrunt run --all apply --queue-ignore-errors` twice from the directory that holds your `terragrunt.stack.hcl`. Each role is briefly without permissions, so run it when no pipeline jobs are running; use administrator credentials, not the apply role; and it no longer works after the upgrade.
+
+### Recovering after the upgrade
+
+1. From the directory that holds your `terragrunt.stack.hcl`, run `terragrunt stack generate && terragrunt stack output`. The `arn` under `plan_iam_policy` is the plan role's policy to keep; the `arn` under `apply_iam_policy` is the apply role's.
+2. List each role's policies:
+   ```bash
+   prefix=pipelines # your oidc_resource_prefix
+   for role in "$prefix-plan" "$prefix-apply"; do
+     echo "$role:"
+     aws iam list-attached-role-policies --role-name "$role" \
+       --query "AttachedPolicies[?starts_with(PolicyName, '$role')].PolicyArn" --output text | tr '\t' '\n'
+   done
+   ```
+3. From each role that lists the unit's `arn` and an old policy, detach only the old policy: not the unit's `arn`, and named `<role>` or `<role>-` followed by 8 hexadecimal characters. Never detach a role's only policy.
+   ```bash
+   aws iam detach-role-policy --role-name <role> --policy-arn <old-policy-arn>
+   ```
+4. Apply again: the policy units delete the old policies. If it fails again with `DeleteConflict`, repeat from step 2.
+
 ## Values
 
 ### Required

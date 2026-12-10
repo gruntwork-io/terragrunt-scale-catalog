@@ -11,11 +11,16 @@ boilerplate \
   --template-url 'github.com/gruntwork-io/terragrunt-scale-catalog//templates/boilerplate/aws/gitlab/infrastructure-live?ref=main' \
   --output-folder ./infrastructure-live \
   --var AccountName=prod \
+  --var AWSAccountID=111122223333 \
+  --var AWSRegion=us-east-1 \
+  --var StateBucketName=acme-prod-tfstate \
   --var GitLabGroupName=acme \
   --var GitLabProjectName=infrastructure-live
 ```
 
 All variables accepted by the [`account`](../account) template are accepted here too, since this template depends on it.
+
+Also required by the [`.dependencies/aws/account`](../../../.dependencies/aws/account) dependency of the [`account`](../account) template: `AWSRegion`, `StateBucketName`.
 
 ## Composed Dependencies
 

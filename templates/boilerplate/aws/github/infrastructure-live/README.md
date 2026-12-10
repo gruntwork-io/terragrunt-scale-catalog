@@ -12,6 +12,8 @@ boilerplate \
   --output-folder ./infrastructure-live \
   --var AccountName=prod \
   --var AWSAccountID=111122223333 \
+  --var AWSRegion=us-east-1 \
+  --var StateBucketName=acme-prod-tfstate \
   --var GitHubOrgName=acme \
   --var GitHubRepoName=infrastructure-live
 ```
@@ -25,6 +27,8 @@ Boilerplate will prompt for any variable not supplied on the command line.
 | `IncludeDriftDetection` | `true` | When `false`, skips rendering the drift-detection workflow. |
 
 All variables accepted by the [`account`](../account) template (e.g. `AccountName`, `AWSAccountID`, `GitHubOrgName`, `GitHubRepoName`, the `*ImportExisting` flags) are accepted here too, since this template depends on it.
+
+Also required by the [`.dependencies/aws/account`](../../../.dependencies/aws/account) dependency of the [`account`](../account) template: `AWSRegion`, `StateBucketName`.
 
 ## Composed Dependencies
 
