@@ -30,7 +30,6 @@ boilerplate \
 | `GCPProjectNumber` | yes | | GCP project number (numeric ID) of the project being bootstrapped. |
 | `GitLabGroupName` | yes | | GitLab group or namespace that owns the repository. |
 | `GitLabProjectName` | yes | | GitLab project name; only pipelines in this project may authenticate. |
-| `GCPRegion` | yes | | GCP region used to configure the Google provider and GCS state backend. |
 | `StateBucketName` | yes | | Name of the GCS bucket used for storing OpenTofu state. Must be globally unique. Also used to grant the plan service account `roles/storage.objectUser` scoped to this bucket for state locking. |
 | `DeployBranch` | no | `main` | Branch granted the apply service account binding. |
 | `TerragruntScaleCatalogRef` | no | `v1.22.0` | Git ref of this catalog to pin the stack source to. |
@@ -52,7 +51,11 @@ boilerplate \
 | `ApplyWorkloadIdentityBindingImportExisting` | no | `false` | Import an existing apply SA Workload Identity IAM binding instead of creating one. |
 | `ApplyProjectIAMBindingsImportExisting` | no | `false` | Import existing apply SA project IAM role bindings instead of creating them. |
 
+The [`.dependencies/gcp/project`](../../../.dependencies/gcp/project) dependency also requires this variable (no default):
+
+- `GCPRegion`: GCP region used to configure the Google provider and GCS state backend.
+
 ## How It Works
 
-- `boilerplate.yml` declares the variables above and a dependency on [`.dependencies/gcp/project`](../../../.dependencies/gcp/project), which contributes the `project.hcl` and `.gruntwork/environment-<project>.hcl` files the rendered stack reads.
+- `boilerplate.yml` declares the variables in the table above and a dependency on [`.dependencies/gcp/project`](../../../.dependencies/gcp/project), which contributes the `project.hcl` and `.gruntwork/environment-<project>.hcl` files the rendered stack reads.
 - `skip_files` excludes this README from the rendered output so the scaffolded repository does not inherit catalog-internal documentation.

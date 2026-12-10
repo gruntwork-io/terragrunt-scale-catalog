@@ -36,7 +36,15 @@ boilerplate \
 | `OIDCResourcePrefix` | no | `pipelines` | Prefix applied to the Entra ID resources. |
 | `Issuer` | no | computed | Override for the OIDC issuer URL. |
 
+The [`.dependencies/azure/subscription`](../../../.dependencies/azure/subscription) dependency also requires these variables (no defaults):
+
+- `AzureTenantID`: Azure tenant ID.
+- `AzureSubscriptionID`: Azure subscription ID.
+- `StateResourceGroupName`: Resource group for OpenTofu state.
+- `StateStorageAccountName`: Storage account for OpenTofu state. Must be globally unique, 3 to 24 characters, lowercase letters and numbers only.
+- `StateStorageContainerName`: Storage container for OpenTofu state.
+
 ## How It Works
 
-- `boilerplate.yml` declares the variables above and a dependency on [`.dependencies/azure/subscription`](../../../.dependencies/azure/subscription), which contributes `sub.hcl` and the `.gruntwork/environment-<sub>.hcl` file the rendered stack reads.
+- `boilerplate.yml` declares the variables in the table above and a dependency on [`.dependencies/azure/subscription`](../../../.dependencies/azure/subscription), which contributes `sub.hcl` and the `.gruntwork/environment-<sub>.hcl` file the rendered stack reads.
 - `skip_files` excludes this README from the rendered output so the scaffolded repository does not inherit catalog-internal documentation.

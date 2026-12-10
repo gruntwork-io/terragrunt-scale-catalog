@@ -36,6 +36,11 @@ boilerplate \
 | `ExcludeOIDCProvider` | no | `false` | Skip provisioning the OIDC provider (reuse an existing one in the account). |
 | `Partition` | no | `aws` | AWS partition to use: `aws`, `aws-us-gov` or `aws-cn`. |
 
+The [`.dependencies/aws/account`](../../../.dependencies/aws/account) dependency also requires these variables (no defaults):
+
+- `AWSRegion`: AWS region to configure the AWS provider for.
+- `StateBucketName`: Name of the S3 bucket for OpenTofu state. Must be globally unique and follow S3 naming rules.
+
 ### Importing Existing Resources
 
 If the account already contains IAM resources with the same names, set the matching `*ImportExisting` variables to `true` so the generated stack imports them rather than failing on create. Remove the import block from the rendered `terragrunt.stack.hcl` after the first apply.
@@ -53,5 +58,5 @@ If the account already contains IAM resources with the same names, set the match
 
 ## How It Works
 
-- `boilerplate.yml` declares the variables above and a dependency on [`.dependencies/aws/account`](../../../.dependencies/aws/account), which contributes the `account.hcl` and `.gruntwork/environment-<account>.hcl` files the rendered stack reads.
+- `boilerplate.yml` declares the variables in the tables above and a dependency on [`.dependencies/aws/account`](../../../.dependencies/aws/account), which contributes the `account.hcl` and `.gruntwork/environment-<account>.hcl` files the rendered stack reads.
 - `skip_files` excludes this README from the rendered output so the scaffolded repository does not inherit catalog-internal documentation.

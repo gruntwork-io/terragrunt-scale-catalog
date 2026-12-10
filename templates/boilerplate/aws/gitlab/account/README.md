@@ -34,7 +34,12 @@ boilerplate \
 | `Issuer` | no | computed | Override for the OIDC issuer URL (useful for self-hosted GitLab). |
 | `Partition` | no | `aws` | AWS partition to use: `aws`, `aws-us-gov` or `aws-cn`. |
 
+The [`.dependencies/aws/account`](../../../.dependencies/aws/account) dependency also requires these variables (no defaults):
+
+- `AWSRegion`: AWS region to configure the AWS provider for.
+- `StateBucketName`: Name of the S3 bucket for OpenTofu state. Must be globally unique and follow S3 naming rules.
+
 ## How It Works
 
-- `boilerplate.yml` declares the variables above and a dependency on [`.dependencies/aws/account`](../../../.dependencies/aws/account), which contributes `account.hcl` and the `.gruntwork/environment-<account>.hcl` file the rendered stack reads.
+- `boilerplate.yml` declares the variables in the table above and a dependency on [`.dependencies/aws/account`](../../../.dependencies/aws/account), which contributes `account.hcl` and the `.gruntwork/environment-<account>.hcl` file the rendered stack reads.
 - `skip_files` excludes this README from the rendered output so the scaffolded repository does not inherit catalog-internal documentation.
