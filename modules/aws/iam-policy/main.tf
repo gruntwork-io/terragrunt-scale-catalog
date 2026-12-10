@@ -16,11 +16,8 @@ resource "aws_iam_policy" "policy" {
   }
 }
 
-// Attaches the policy to a role when role_name is set; null or "" leaves the attachment out. The
-// attachment has to live here, in the same state as the policy: a policy-content change renames the
-// policy (see policy_name above), and only when both are in one plan can create_before_destroy attach
-// the new policy, then detach the old one, then delete it. With the attachment in a separate state,
-// nothing detaches the old policy and deleting it fails with DeleteConflict.
+// In the policy's state, so a policy change detaches the old policy before deleting it. In a
+// separate state, deleting the old policy fails with DeleteConflict.
 resource "aws_iam_role_policy_attachment" "attachment" {
   count = var.role_name == null || var.role_name == "" ? 0 : 1
 

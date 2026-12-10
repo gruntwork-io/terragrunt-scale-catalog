@@ -15,7 +15,6 @@ terraform {
 }
 
 locals {
-  // Optional: the ARN of an existing OIDC provider to import. Missing behaves like empty: no import.
   import_arn = try(values.import_arn, "")
 }
 

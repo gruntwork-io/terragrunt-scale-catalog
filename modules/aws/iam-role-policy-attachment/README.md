@@ -4,7 +4,7 @@
 
 This OpenTofu module attaches an IAM policy to an IAM role. This is a simple but essential module for granting permissions to IAM roles used in OIDC-authenticated CI/CD pipelines.
 
-> **Policies from the [IAM Policy Module](../iam-policy/):** attach them with that module's `role_name` instead. It names each policy after a hash of its content, so a policy change creates a new policy and deletes the old one. With the attachment here, in a separate state, the old policy is still attached when the IAM Policy Module deletes it, and the apply fails with `DeleteConflict`. To move an existing attachment from this module to the IAM Policy Module without detaching it, use the [IAM Role Policy Attachment Handoff Module](../iam-role-policy-attachment-handoff/).
+> **Policies from the [IAM Policy Module](../iam-policy/):** attach them with its `role_name` instead, or a policy change fails with `DeleteConflict`. To move an existing attachment without detaching it, use the [IAM Role Policy Attachment Handoff Module](../iam-role-policy-attachment-handoff/).
 
 ## Inputs
 

@@ -31,78 +31,29 @@ Read the [official Gruntwork Pipelines installation guide](https://docs.gruntwor
 
 ## Upgrading
 
-### Policy attachments move into the policy units
-
-Earlier versions attached each IAM policy to its role in a separate unit, `oidc/{plan,apply}/iam-role-policy-attachment`, with its own state. Since v1.11.1 the name of each policy includes a hash of its content, so a change to the plan or apply policy creates a new policy and deletes the old one. With the attachment in another state, nothing detached the old policy first: AWS refused the delete with `DeleteConflict`, Terragrunt skipped the attachment unit, and the role kept the old policy.
-
-Now the policy units, `oidc/{plan,apply}/iam-policy`, attach the policy to the role themselves, in the same state. A policy change attaches the new policy, detaches the old one and deletes it in a single apply, and the role keeps its permissions throughout. The attachment units keep their paths, and so their state, but now only hand their attachment over: they remove it from their state and leave it attached to the role.
-
-Before you upgrade:
-
-- **Use OpenTofu or Terraform 1.10 or later.** The attachment units need it for the handoff. On an older version, every run of the stack fails at `init` of those units until you upgrade the tool.
-- **Upgrade in a commit that does not also change the plan or apply policy**, whether through `plan_iam_policy`, `apply_iam_policy`, `bootstrap_iam_policy` or a value the policies are built from, such as `state_bucket_name`. After that upgrade is applied, a policy change applies in a single run.
-- **Check whether the last apply of this stack failed with `DeleteConflict`**, or whether you are on a version before v1.11.1. If so, read the next section first.
-
-The values `plan_iam_role_policy_attachment_import_arn` and `apply_iam_role_policy_attachment_import_arn` are now accepted and ignored: the policy units adopt the existing attachments without an import.
-
-### Upgrading with a pending `DeleteConflict`, or from before v1.11.1
-
-If the last apply failed with `DeleteConflict`, each role still has its old policy attached, and the new policy exists but is not attached. Upgrading from a version before v1.11.1 renames both policies, so its first apply runs into the same conflict. There are two ways through.
-
-**Upgrade, then detach the old policy (recommended, no permission gap).** Upgrade directly, in a commit that changes nothing else, and apply. That first apply fails once with `DeleteConflict`. Then follow [Recovering after the upgrade](#recovering-after-the-upgrade). The roles keep their permissions throughout. Coming from a version before v1.11.1, this is the way to upgrade.
-
-**Or finish a pending `DeleteConflict` before you upgrade.** On the version you have, run two passes that carry on past the error, from the directory that holds your `terragrunt.stack.hcl`:
-
-```bash
-terragrunt run --all apply --queue-ignore-errors
-terragrunt run --all apply --queue-ignore-errors
-```
-
-In the first pass the policy units fail again, but the attachment units still run and move each role to its new policy. The second pass deletes the old policies, and the upgrade then needs no manual step.
-
-- **Each role is briefly without permissions.** The old attachment unit detaches the old policy before it attaches the new one. Run the passes when no pipeline jobs are running: a job that runs at that moment fails.
-- **Run them with credentials that do not come from the apply role**, such as an administrator's. If the apply role ran them, it could detach its own policy and then be refused the attach. That leaves the apply role with no permissions, and only an administrator can repair it.
-- **Run them before you upgrade.** After the upgrade nothing manages the old attachments, so these passes no longer recover.
+- Use OpenTofu or Terraform 1.10 or later.
+- Upgrade in a commit that does not also change the plan or apply policy.
+- `plan_iam_role_policy_attachment_import_arn` and `apply_iam_role_policy_attachment_import_arn` are now accepted and ignored.
+- If the last apply failed with `DeleteConflict`, or you are upgrading from before v1.11.1, the first apply after the upgrade fails once with `DeleteConflict`, and the role keeps the old policy's permissions until you detach it. Then follow [Recovering after the upgrade](#recovering-after-the-upgrade).
+- Alternatively, finish a pending `DeleteConflict` before you upgrade: run `terragrunt run --all apply --queue-ignore-errors` twice from the directory that holds your `terragrunt.stack.hcl`. Each role is briefly without permissions, so run it when no pipeline jobs are running; use administrator credentials, not the apply role; and it no longer works after the upgrade.
 
 ### Recovering after the upgrade
 
-If you upgraded while a `DeleteConflict` was pending, or from a version before v1.11.1, the first apply after the upgrade fails with `DeleteConflict`. The policy unit attaches the new policy to the role, then cannot delete the old one, which the forgotten attachment still holds. Until you detach the old policy, the role holds both policies, so any permission that the policy change meant to remove is still granted.
-
-In each affected account, list the policies attached to both roles:
-
-```bash
-prefix=pipelines # your oidc_resource_prefix
-for role in "$prefix-plan" "$prefix-apply"; do
-  echo "$role:"
-  aws iam list-attached-role-policies --role-name "$role" \
-    --query "AttachedPolicies[?starts_with(PolicyName, '$role')].PolicyArn" --output text | tr '\t' '\n'
-done
-```
-
-A role that needs the fix lists two policies, in no fixed order. After a pending `DeleteConflict` on v1.11.1 or later, both are named `<role>-<hash>`, with different hashes. Coming from a version before v1.11.1, the old one is the plain `<role>`, with no hash.
-
-To tell them apart, ask the policy units which policy they manage. With credentials that can read the stack's state, run this from the directory that holds your `terragrunt.stack.hcl`:
-
-```bash
-terragrunt stack generate
-terragrunt stack output
-```
-
-The `arn` under `plan_iam_policy` is the plan role's new policy, and the `arn` under `apply_iam_policy` is the apply role's. They sit under the name of your stack block, such as `pipelines_identity`. The failed apply recorded the new policy as the unit's current policy, and kept the old one only to delete it. The old policy is the other one the role lists. It is also the one the `DeleteConflict` error names, if you still have that error. As a second check, the new policy is the one created later:
-
-```bash
-aws iam get-policy --policy-arn <policy-arn> --query Policy.CreateDate --output text
-```
-
-From each role that lists both, detach the old policy, and only that one: it is not the unit's `arn`, and it is named `<role>` or `<role>-` followed by 8 hexadecimal characters. Leave any other policy the role lists alone:
-
-```bash
-aws iam detach-role-policy --role-name <role> --policy-arn <old-policy-arn>
-```
-
-If a role lists only the old policy, its new policy is not attached yet: run apply again first, and list the policies again before you detach anything. If a role lists only the new policy, it has nothing to detach. Never detach a role's only policy: that leaves the role with no permissions.
-
-Once the old policies are detached, apply again: the policy units delete them.
+1. From the directory that holds your `terragrunt.stack.hcl`, run `terragrunt stack generate && terragrunt stack output`. The `arn` under `plan_iam_policy` is the plan role's policy to keep; the `arn` under `apply_iam_policy` is the apply role's.
+2. List each role's policies:
+   ```bash
+   prefix=pipelines # your oidc_resource_prefix
+   for role in "$prefix-plan" "$prefix-apply"; do
+     echo "$role:"
+     aws iam list-attached-role-policies --role-name "$role" \
+       --query "AttachedPolicies[?starts_with(PolicyName, '$role')].PolicyArn" --output text | tr '\t' '\n'
+   done
+   ```
+3. From each role that lists the unit's `arn` and an old policy, detach only the old policy: not the unit's `arn`, and named `<role>` or `<role>-` followed by 8 hexadecimal characters. Never detach a role's only policy.
+   ```bash
+   aws iam detach-role-policy --role-name <role> --policy-arn <old-policy-arn>
+   ```
+4. Apply again: the policy units delete the old policies. If it fails again with `DeleteConflict`, repeat from step 2.
 
 ## Values
 

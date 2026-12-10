@@ -9,8 +9,6 @@ terraform {
 }
 
 locals {
-  // Optional: whether to import the existing workload identity pool provider rather than create it.
-  // Missing behaves like false: no import.
   import_existing = try(values.import_existing, false)
 }
 

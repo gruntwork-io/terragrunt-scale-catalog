@@ -9,8 +9,6 @@ terraform {
 }
 
 locals {
-  // Optional: whether to import the existing bucket IAM bindings rather than create them.
-  // Missing behaves like false: no import.
   import_existing = try(values.import_existing, false)
 }
 

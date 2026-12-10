@@ -25,8 +25,6 @@ dependency "iam_policy" {
 }
 
 locals {
-  // Optional: an existing attachment to import, as "<role-name>/<policy-arn>". Missing behaves like
-  // empty: no import.
   import_arn = try(values.import_arn, "")
 }
 

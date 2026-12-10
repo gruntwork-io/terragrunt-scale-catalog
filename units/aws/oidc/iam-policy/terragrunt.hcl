@@ -9,17 +9,10 @@ terraform {
 }
 
 locals {
-  // Optional: the role unit to attach this policy to. When set, this unit also manages the attachment,
-  // in the same state as the policy, so that a policy change attaches the new policy, detaches the old
-  // one and deletes it in a single run. When unset, this unit manages the policy only. An existing
-  // attachment needs no import: attaching a policy the role already has adopts it.
-  //
-  // This is a new value on purpose. Earlier stacks passed an unused iam_role_config_path to this unit,
-  // and reading that one would start managing attachments that a separate attachment unit still manages.
+  // New name on purpose: older stacks pass iam_role_config_path while a separate unit attaches.
   attach_to_iam_role_config_path = try(values.attach_to_iam_role_config_path, null)
   attach_to_role                 = local.attach_to_iam_role_config_path != null && local.attach_to_iam_role_config_path != ""
 
-  // Optional: the ARN of an existing policy to import. Missing behaves like empty: no import.
   import_arn = try(values.import_arn, "")
 }
 
@@ -35,7 +28,6 @@ import {
 EOF
 }
 
-// Disabled, with no config path, when no role is given: the unit then has no dependencies, as before.
 dependency "iam_role" {
   enabled     = local.attach_to_role
   config_path = local.attach_to_role ? local.attach_to_iam_role_config_path : ""
@@ -49,7 +41,6 @@ inputs = {
   name   = values.name
   policy = values.policy
 
-  // Null leaves the attachment out of the module.
   role_name = local.attach_to_role ? dependency.iam_role.outputs.name : null
 
   tags = try(values.tags, {})

@@ -8,7 +8,7 @@ This OpenTofu module creates an AWS IAM policy and, optionally, attaches it to a
 
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|----------|
-| name | The name of the IAM policy. The module appends a content hash: see [Policy Naming](#policy-naming) | `string` | n/a | yes |
+| name | The name of the IAM policy. The module appends `-` and an 8-character hash of `policy` | `string` | n/a | yes |
 | policy | The JSON policy document | `string` | n/a | yes |
 | path | The path for the IAM policy | `string` | `"/"` | no |
 | description | The description of the IAM policy | `string` | `""` | no |
@@ -22,17 +22,11 @@ This OpenTofu module creates an AWS IAM policy and, optionally, attaches it to a
 | arn | The ARN of the IAM policy |
 | name | The name of the IAM policy, including the content hash suffix |
 
-## Policy Naming
-
-The policy is named `<name>-<hash>`, where `<hash>` is the first 8 characters of the SHA-256 of `policy`. A change to the policy document therefore creates a new policy instead of a new version of the old one, so the policy never reaches the AWS limit of 5 versions. The policy uses `create_before_destroy`: the new policy exists before the old one is deleted.
-
 ## Attaching the Policy to a Role
 
-Set `role_name` to attach the policy to a role. Do this rather than attaching the policy in a separate module or state, such as the [IAM Role Policy Attachment Module](../iam-role-policy-attachment/).
+Attach with `role_name`, not in a separate state: a policy change replaces the policy, and only in this state can the old one be detached before it is deleted. Elsewhere, the delete fails with `DeleteConflict`.
 
-AWS refuses to delete a policy that is still attached (`DeleteConflict`). When the attachment is in this module, a policy change runs in one plan: OpenTofu creates the new policy, attaches it, detaches the old policy and then deletes it, and the role keeps its permissions throughout. When the attachment is in another state, the old policy is still attached when this module tries to delete it, and the apply fails.
-
-If the role already has the policy attached, the module adopts that attachment when it creates it, because AWS accepts attaching a policy twice. To import an attachment instead, the address is `aws_iam_role_policy_attachment.attachment[0]` and the ID is `<role-name>/<policy-arn>`.
+An existing attachment needs no import: the module adopts it (to import anyway: `aws_iam_role_policy_attachment.attachment[0]`, ID `<role-name>/<policy-arn>`).
 
 ## Policy Best Practices
 
